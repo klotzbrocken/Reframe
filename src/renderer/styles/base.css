@@ -1449,7 +1449,7 @@ body,
   gap: 9px;
 }
 .ow-fab__bigval {
-  font-size: 46px;
+  font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 0.9;
@@ -1457,7 +1457,7 @@ body,
   font-variant-numeric: tabular-nums;
 }
 .ow-fab__bigval.is-word {
-  font-size: 34px;
+  font-size: 23px;
 }
 .ow-fab__bigmeta {
   display: flex;
@@ -1566,6 +1566,15 @@ body,
   background: #eaf2fe;
   border: 2px solid #2f86e0;
   cursor: pointer;
+}
+/* Month row at Today: laid out, but plainly not in play. The bars and the
+   Jan/Dec labels dim together with the disabled slider below them. */
+.ow-fab__hist.is-off,
+.ow-fab__years.is-off {
+  opacity: 0.45;
+}
+.ow-fab__hist.is-off .ow-fab__bar {
+  cursor: not-allowed;
 }
 .ow-fab__range:disabled {
   opacity: 0.7;

@@ -307,57 +307,65 @@ export function FloatingMenu({
               <span>Today</span>
             </div>
 
-            {/* Month controls only make sense while time-travelling — hidden at Today. */}
-            {!isToday && (
-              <>
-                {/* Month timeline — which months of the selected year were archived. */}
-                <div className="ow-fab__hist ow-fab__hist--month">
-                  {MONTHS.map((mn, i) => {
-                    const m = i + 1
-                    const c = monthCount(year, m)
-                    const has = c > 0
-                    return (
-                      <button
-                        key={mn}
-                        type="button"
-                        className={
-                          'ow-fab__bar' + (has ? '' : ' is-empty') + (m === month ? ' is-sel' : '')
-                        }
-                        style={{ height: has ? 15 + Math.round((c / maxMonth) * 85) + '%' : '8%' }}
-                        title={`${mn} ${year}${has ? ` · ${c} capture${c > 1 ? 's' : ''}` : ' · no snapshot'}`}
-                        aria-label={`${mn} ${year}${has ? '' : ' — no snapshot'}`}
-                        disabled={!has}
-                        onMouseDown={(e) => {
-                          e.preventDefault()
-                          pickMonth(m)
-                        }}
-                      />
-                    )
-                  })}
-                </div>
+            {/* Month controls are always laid out, and go inactive at Today rather
+                than disappearing: showing/hiding them changed the panel's height,
+                which moved the year slider out from under the pointer and made the
+                whole flyout jump the moment you time-travelled. */}
+            {/* Month timeline — which months of the selected year were archived. */}
+            <div className={'ow-fab__hist ow-fab__hist--month' + (isToday ? ' is-off' : '')}>
+              {MONTHS.map((mn, i) => {
+                const m = i + 1
+                const c = isToday ? 0 : monthCount(year, m)
+                const has = c > 0
+                return (
+                  <button
+                    key={mn}
+                    type="button"
+                    className={
+                      'ow-fab__bar' +
+                      (has ? '' : ' is-empty') +
+                      (!isToday && m === month ? ' is-sel' : '')
+                    }
+                    style={{ height: has ? 15 + Math.round((c / maxMonth) * 85) + '%' : '8%' }}
+                    title={
+                      isToday
+                        ? 'Pick a year first'
+                        : `${mn} ${year}${has ? ` · ${c} capture${c > 1 ? 's' : ''}` : ' · no snapshot'}`
+                    }
+                    aria-label={`${mn}${isToday ? '' : ' ' + year}${has ? '' : ' — no snapshot'}`}
+                    disabled={isToday || !has}
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      pickMonth(m)
+                    }}
+                  />
+                )
+              })}
+            </div>
 
-                {/* Month — 12 discrete steps; release reloads that month's snapshot. */}
-                <input
-                  type="range"
-                  className="ow-fab__range"
-                  min={1}
-                  max={12}
-                  step={1}
-                  value={month}
-                  aria-label={'Wayback month — ' + MONTHS[month - 1]}
-                  onChange={(e) => setMonth(Number(e.target.value))}
-                  onPointerUp={travel}
-                  onKeyUp={travel}
-                />
-                <div className="ow-fab__years">
-                  <span>Jan</span>
-                  <span>Dec</span>
-                </div>
+            {/* Month — 12 discrete steps; release reloads that month's snapshot. */}
+            <input
+              type="range"
+              className="ow-fab__range"
+              min={1}
+              max={12}
+              step={1}
+              value={month}
+              disabled={isToday}
+              aria-label={
+                isToday ? 'Wayback month — pick a year first' : 'Wayback month — ' + MONTHS[month - 1]
+              }
+              onChange={(e) => setMonth(Number(e.target.value))}
+              onPointerUp={travel}
+              onKeyUp={travel}
+            />
+            <div className={'ow-fab__years' + (isToday ? ' is-off' : '')}>
+              <span>Jan</span>
+              <span>Dec</span>
+            </div>
 
-                {timeline.years[year] === 0 && !timelineLoading && (
-                  <div className="ow-fab__hint">No snapshots in {year} — try another year.</div>
-                )}
-              </>
+            {!isToday && timeline.years[year] === 0 && !timelineLoading && (
+              <div className="ow-fab__hint">No snapshots in {year} — try another year.</div>
             )}
           </div>
 
