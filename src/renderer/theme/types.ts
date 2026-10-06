@@ -106,7 +106,7 @@ export interface ThemeManifest {
      *  URL lives in the status bar at the foot of the window). */
     addressPosition?: 'top' | 'bottom'
     /** Dock a left side panel beside the page (Opera 3.x HotList). */
-    sidePanel?: 'hotlist'
+    sidePanel?: 'hotlist' | 'explorer'
     /** Show a live clock at the right of the toolbar (Opera 3.x). */
     showClock?: boolean
     /** Render this theme's menus in the real macOS menu bar instead of an

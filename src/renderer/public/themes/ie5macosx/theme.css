@@ -416,3 +416,105 @@ body {
   background: #fff;
   border-top: 1px solid var(--ie5x-line);
 }
+
+/* ---- Explorer Bar ----------------------------------------------------
+   The side panel with Favorites, History, Search, Scrapbook and Page Holder.
+   Vertical tabs down the left edge open it; the selected tab joins the panel,
+   the others stay on the pinstripe. base.css holds the layout. */
+.ow-exbar {
+  border-right: 1px solid var(--ie5x-line);
+}
+.ow-exbar__tabs {
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #ffffff 0 1px,
+      #eeeeee 1px 2px,
+      #e6e6e6 2px 3px,
+      #eeeeee 3px 4px
+    );
+  border-right: 1px solid var(--ie5x-line-soft);
+  padding-top: 6px;
+}
+.ow-exbar__tab {
+  font: 10px var(--ie5x-panel-font);
+  color: #1b1b1b;
+  border-right: 1px solid transparent;
+  margin-right: -1px;
+}
+.ow-exbar__tab:hover {
+  color: var(--ie5x-teal);
+}
+.ow-exbar__tab.is-sel {
+  background: var(--ie5x-face);
+  border: 1px solid var(--ie5x-line-soft);
+  border-right-color: var(--ie5x-face);
+  border-radius: 4px 0 0 4px;
+  color: var(--ie5x-teal);
+  font-weight: 700;
+}
+.ow-exbar__panel {
+  background: var(--ie5x-face);
+}
+.ow-exbar__hd {
+  background: linear-gradient(to bottom, var(--ie5x-teal-dark), var(--ie5x-teal));
+  color: #fff;
+  font: 700 11px var(--ie5x-font);
+  padding: 3px 6px;
+}
+.ow-exbar__close {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff 0, #e4a0a0 45%, #c33 100%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+.ow-exbar__body {
+  font: 11px var(--ie5x-panel-font);
+}
+.ow-exbar__row:hover,
+.ow-exbar__scraptitle:hover {
+  background: var(--ie5x-teal);
+  color: #fff;
+}
+.ow-exbar__row::before {
+  content: '@';
+  color: var(--ie5x-teal);
+  flex: 0 0 auto;
+}
+.ow-exbar__row:hover::before {
+  color: #fff;
+}
+.ow-exbar__heldhd {
+  border-bottom: 1px solid var(--ie5x-line-soft);
+  font: 700 11px var(--ie5x-panel-font);
+}
+.ow-exbar__field,
+.ow-exbar__action,
+.ow-exbar__go {
+  font: 11px var(--ie5x-panel-font);
+  border: 1px solid var(--ie5x-line-soft);
+  border-radius: 9px;
+  padding: 2px 10px;
+  background: linear-gradient(to bottom, #fff, #e3e3e3);
+}
+.ow-exbar__action:disabled {
+  color: #999;
+}
+.ow-exbar__empty,
+.ow-exbar__note {
+  font: 10px var(--ie5x-panel-font);
+  line-height: 1.45;
+}
+.ow-exbar__shot {
+  border: 1px solid var(--ie5x-line-soft);
+}
+.ow-exbar__scrapdate {
+  font-size: 9px;
+}
+.ow-exbar__drop {
+  color: var(--ie5x-line);
+}
+.ow-exbar__drop:hover {
+  color: #c33;
+}

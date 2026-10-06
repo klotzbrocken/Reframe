@@ -13,7 +13,14 @@ import * as electronModule from 'electron'
 import { join } from 'path'
 import { writeFile } from 'fs/promises'
 import { pathToFileURL } from 'url'
-import type { ContentInsets, MenuCommand, ShellEvent, TabState } from '../shared/types'
+import type {
+  ContentInsets,
+  HeldPage,
+  MenuCommand,
+  ScrapCapture,
+  ShellEvent,
+  TabState
+} from '../shared/types'
 import { normalizeInput, isAllowedExternal } from '../shared/url'
 import { pageUrl } from './page-url'
 import { applyAdblock } from './adblock'
@@ -719,6 +726,54 @@ export class BrowserShell {
     for (const tab of this.tabs.values()) {
       const wc = tab.view.webContents
       if (!wc.isDestroyed()) wc.reload()
+    }
+  }
+
+  /**
+   * IE 5 Mac "Scrapbook": a small JPEG of the page plus its title and URL.
+   * Scaled down hard on purpose — these are kept in localStorage, where a
+   * full-size PNG would exhaust the quota after a handful of entries.
+   */
+  async captureThumb(id: number): Promise<ScrapCapture> {
+    const wc = this.tabs.get(id)?.view.webContents
+    if (!wc || wc.isDestroyed()) return { error: 'No active page' }
+    try {
+      const small = (await wc.capturePage()).resize({ width: 320, quality: 'good' })
+      return {
+        thumb: 'data:image/jpeg;base64,' + small.toJPEG(60).toString('base64'),
+        title: wc.getTitle() || '',
+        url: wc.getURL()
+      }
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Capture failed' }
+    }
+  }
+
+  /**
+   * IE 5 Mac "Page Holder": the links on the page, so one page can be held in
+   * the bar while you follow its links in the main view.
+   *
+   * Everything here is page-authored text. It crosses back as DATA — the panel
+   * renders it as text and never as markup — and is capped and trimmed so a
+   * hostile page cannot push an unbounded payload into the chrome.
+   */
+  async pageLinks(id: number): Promise<HeldPage> {
+    const wc = this.tabs.get(id)?.view.webContents
+    if (!wc || wc.isDestroyed()) return { error: 'No active page' }
+    try {
+      const links = (await wc.executeJavaScript(
+        `Array.from(document.querySelectorAll('a[href]'))
+           .map(a => ({ text: (a.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 120),
+                        href: a.href }))
+           .filter(l => l.text && /^https?:/i.test(l.href))
+           .slice(0, 600)`,
+        true
+      )) as { text: string; href: string }[]
+      const seen = new Set<string>()
+      const unique = links.filter((l) => !seen.has(l.href) && seen.add(l.href)).slice(0, 200)
+      return { title: wc.getTitle() || '', url: wc.getURL(), links: unique }
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Could not read the page' }
     }
   }
 

@@ -57,6 +57,24 @@ export interface NativeMenuModel {
   menus: { label: string; items: NativeMenuItem[] }[]
 }
 
+/** IE 5 Mac "Scrapbook": one saved page — a downscaled JPEG plus where it came
+ *  from. Kept small because these live in localStorage. */
+export interface ScrapCapture {
+  thumb?: string
+  title?: string
+  url?: string
+  error?: string
+}
+
+/** IE 5 Mac "Page Holder": a page held in the bar plus the links on it. Title,
+ *  link text and hrefs are page-authored — treat them as data, never markup. */
+export interface HeldPage {
+  title?: string
+  url?: string
+  links?: { text: string; href: string }[]
+  error?: string
+}
+
 /** The API exposed to the renderer via contextBridge as `window.oldweb`. */
 /** Density of real Wayback captures for a page, used by the Archive Timeline. */
 export interface WaybackTimeline {
@@ -134,6 +152,10 @@ export interface OldwebAPI {
   print(id: number): Promise<void>
   /** Save a tab's page to a local HTML file (Opera "Save to file"). */
   savePage(id: number): Promise<void>
+  /** IE 5 Mac Explorer Bar — Scrapbook: a thumbnail of the page. */
+  captureThumb(id: number): Promise<ScrapCapture>
+  /** IE 5 Mac Explorer Bar — Page Holder: the links on the page. */
+  pageLinks(id: number): Promise<HeldPage>
   /** Toggle image loading/display for a tab (Opera image button). */
   setImagesEnabled(id: number, enabled: boolean): Promise<void>
   /** Raise the chrome UI above the page (so DOM menus/popups are visible). */

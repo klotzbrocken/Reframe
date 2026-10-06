@@ -345,6 +345,154 @@ body,
   min-height: 0;
 }
 
+/* ---- Explorer Bar (IE 5 Mac) ------------------------------------------
+   Structure only; the theme paints it. The bar sits inside the measured
+   content box, so docking it narrows `.ow-content` and the engine moves the
+   page view across by itself. */
+.ow-exbar {
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.ow-exbar__tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+.ow-exbar__tab {
+  /* Vertical tabs down the left edge, text reading bottom-to-top the way the
+     original's did. */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: default;
+  padding: 10px 3px;
+  white-space: nowrap;
+}
+.ow-exbar__panel {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: 232px;
+  min-height: 0;
+}
+.ow-exbar__hd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.ow-exbar__title {
+  flex: 1 1 auto;
+}
+.ow-exbar__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+.ow-exbar__rows {
+  display: flex;
+  flex-direction: column;
+}
+.ow-exbar__row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+  padding: 3px 6px;
+  /* Page-authored link text: keep it on one line so a long one cannot stretch
+     the bar, and never let it break the layout. */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ow-exbar__rowtitle {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ow-exbar__rowlast {
+  flex: 0 0 auto;
+  opacity: 0.6;
+}
+.ow-exbar__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+}
+.ow-exbar__field {
+  flex: 1 1 100%;
+  font: inherit;
+  min-width: 0;
+}
+.ow-exbar__action {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 8px;
+  font: inherit;
+  cursor: default;
+}
+.ow-exbar__empty,
+.ow-exbar__note {
+  margin: 8px;
+  opacity: 0.7;
+}
+.ow-exbar__heldhd {
+  padding: 4px 6px;
+  font-weight: 700;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ow-exbar__scraps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+.ow-exbar__scrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 6px;
+}
+.ow-exbar__shot {
+  grid-column: 1 / -1;
+  width: 100%;
+  display: block;
+  cursor: default;
+}
+.ow-exbar__scrapmeta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ow-exbar__scraptitle {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: default;
+}
+.ow-exbar__scrapdate {
+  opacity: 0.6;
+}
+.ow-exbar__drop,
+.ow-exbar__close {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: default;
+  flex: 0 0 auto;
+}
+
 /* Indeterminate loading sweep for the status-bar progress bar. A theme supplies
    the well's size and the bar's colour; this animates the bar sweeping across
    while a page loads (themes that don't show .ow-progress are unaffected). */

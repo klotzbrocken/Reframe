@@ -15,6 +15,7 @@ import { Panel, type PanelEntry } from './components/Panel'
 import { PersonalBar, type PersonalBarItem } from './components/PersonalBar'
 import { SearchBox } from './components/SearchBox'
 import { HotListPanel, type HotListEntry } from './components/HotListPanel'
+import { ExplorerBar, type ExplorerSection } from './components/ExplorerBar'
 import { Clock } from './components/Clock'
 import { requestChromeTop } from './shell/chromeTop'
 import { SettingsDialog, type Settings } from './components/SettingsDialog'
@@ -424,6 +425,8 @@ export function App() {
 
   // Opera HotList side panel — docked open by default.
   const [hotlistOpen, setHotlistOpen] = useState(true)
+  // IE 5 Mac Explorer Bar: which section is showing, or null for collapsed.
+  const [explorerSection, setExplorerSection] = useState<ExplorerSection | null>(null)
   // Opera image button: hide/show page images on the active tab.
   const [imagesOff, setImagesOff] = useState(false)
   // Opera "Direct URL input": a small modal to type a URL and open it.
@@ -637,7 +640,7 @@ export function App() {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
-  }, [report, state.tabs.length, themeId, manifest, hotlistOpen, showBar, mdi])
+  }, [report, state.tabs.length, themeId, manifest, hotlistOpen, explorerSection, showBar, mdi])
 
   // Apply the MDI child-window geometry whenever the mode changes. In 'normal'
   // mode a dragged/resized window keeps its explicit box (mdiGeom); max / min /
@@ -684,6 +687,7 @@ export function App() {
   const labels = { ...DEFAULT_LABELS, ...(manifest?.labels ?? {}) }
   const layout = manifest?.layout ?? {}
   const hasSidePanel = layout.sidePanel === 'hotlist'
+  const hasExplorer = layout.sidePanel === 'explorer'
   const activeTab = state.tabs.find((t) => t.id === state.activeId) ?? null
   const loading = activeTab?.isLoading ?? false
 
@@ -2039,6 +2043,18 @@ export function App() {
     </div>
   ) : null
 
+  // The page area. Pulled out because a docked side panel wraps it in a row and
+  // it would otherwise be written out once per panel variant.
+  const contentEl = (
+    <div className={'ow-content' + (hasStubs ? ' has-stubs' : '')}>
+      {pageFrame}
+      {pageScrim}
+      {mdiStubs}
+      {modemOverlay}
+      {compareOverlay}
+    </div>
+  )
+
   // Firefox-era layout: the address field + search box sit on the nav-button
   // row itself, and the throbber lives in the menu bar (not the toolbar).
   const unified = layout.unifiedToolbar === true
@@ -2270,6 +2286,8 @@ export function App() {
       {/* The page WebContentsView is positioned by the engine to cover .ow-content.
           With a docked side panel, wrapping in a row shrinks .ow-content so the
           reported insets push the page to the right of the panel automatically. */}
+      {/* A docked side panel shrinks `.ow-content`, and App reports that box as
+          the engine's insets — so the page view follows along by itself. */}
       {hasSidePanel && hotlistOpen ? (
         <div className="ow-content-row">
           <HotListPanel
@@ -2277,22 +2295,23 @@ export function App() {
             onNavigate={actions.navigate}
             onClose={() => setHotlistOpen(false)}
           />
-          <div className={'ow-content' + (hasStubs ? ' has-stubs' : '')}>
-            {pageFrame}
-            {pageScrim}
-            {mdiStubs}
-            {modemOverlay}
-            {compareOverlay}
-          </div>
+          {contentEl}
+        </div>
+      ) : hasExplorer ? (
+        <div className="ow-content-row">
+          <ExplorerBar
+            section={explorerSection}
+            onSection={setExplorerSection}
+            favorites={bookmarks}
+            history={history}
+            activeTabId={state.activeId}
+            onNavigate={actions.navigate}
+            onClose={() => setExplorerSection(null)}
+          />
+          {contentEl}
         </div>
       ) : (
-        <div className={'ow-content' + (hasStubs ? ' has-stubs' : '')}>
-          {pageFrame}
-          {pageScrim}
-          {mdiStubs}
-          {modemOverlay}
-          {compareOverlay}
-        </div>
+        contentEl
       )}
 
       {layout.showTabs !== false && layout.tabsPosition === 'bottom' && tabStrip}

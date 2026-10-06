@@ -12,7 +12,8 @@
     "showMenuBar": true,
     "showStatusBar": true,
     "showTabs": false,
-    "nativeMenus": true
+    "nativeMenus": true,
+    "sidePanel": "explorer"
   },
   "throbber": { "kind": "image", "label": "Internet Explorer" },
   "labels": {
