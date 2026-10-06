@@ -39,16 +39,19 @@ export type MenuCommand =
   | { cmd: 'whats-new' }
   | { cmd: 'add-bookmark'; title: string; url: string }
   | { cmd: 'reload-wayback'; id: number; url: string }
-  | { cmd: 'theme-menu'; menu: number; item: number }
+  | { cmd: 'theme-menu'; menu: number; item: number; sub?: number }
 
 /** A serializable menu the renderer hands to the main process to render in the
  *  real macOS menu bar (themes like Camino that had no in-window menu bar).
- *  Clicks route back by (menu, item) index via a `theme-menu` MenuCommand. */
+ *  Clicks route back by (menu, item) index via a `theme-menu` MenuCommand —
+ *  plus a `sub` index when the item sits inside a submenu. */
 export interface NativeMenuItem {
-  type: 'item' | 'sep' | 'title'
+  type: 'item' | 'sep' | 'title' | 'submenu'
   label?: string
   disabled?: boolean
   checked?: boolean
+  /** Only for type 'submenu'. One level; its entries carry no nesting. */
+  items?: NativeMenuItem[]
 }
 export interface NativeMenuModel {
   menus: { label: string; items: NativeMenuItem[] }[]

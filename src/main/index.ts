@@ -20,7 +20,7 @@ import type { MenuItemConstructorOptions } from 'electron'
 import { BrowserShell } from './browser-shell'
 import { registerIpc } from './ipc'
 import { pageUrl } from './page-url'
-import type { NativeMenuModel } from '../shared/types'
+import type { NativeMenuItem, NativeMenuModel } from '../shared/types'
 import { isAllowedExternal } from '../shared/url'
 
 const { autoUpdater } = electronUpdater
@@ -445,24 +445,37 @@ function buildAppMenu(): void {
   const template: MenuItemConstructorOptions[] = [appMenu]
 
   if (themeMenuModel) {
+    // One entry. `at` is where a click reports from: the item's own index, plus
+    // its index inside the parent when it sits in a submenu.
+    const toTemplate = (
+      it: NativeMenuItem,
+      at: { menu: number; item: number; sub?: number }
+    ): MenuItemConstructorOptions => {
+      if (it.type === 'sep') return { type: 'separator' }
+      if (it.type === 'title') return { label: it.label ?? '', enabled: false }
+      if (it.type === 'submenu')
+        return {
+          label: it.label ?? '',
+          submenu: (it.items ?? []).map((sub, si) =>
+            toTemplate(sub, { menu: at.menu, item: at.item, sub: si })
+          )
+        }
+      // Standard clipboard/undo entries → native roles (act on the focused
+      // field, so copy/paste works in the address bar too).
+      const role = it.label ? EDIT_ROLES[it.label.trim().toLowerCase()] : undefined
+      if (role) return { label: it.label ?? '', role }
+      return {
+        label: it.label ?? '',
+        enabled: !it.disabled,
+        type: it.checked !== undefined ? 'checkbox' : 'normal',
+        checked: it.checked === true,
+        click: () => shell?.sendMenuCommand({ cmd: 'theme-menu', ...at })
+      }
+    }
     themeMenuModel.menus.forEach((m, mi) => {
       template.push({
         label: m.label,
-        submenu: m.items.map((it, ii): MenuItemConstructorOptions => {
-          if (it.type === 'sep') return { type: 'separator' }
-          if (it.type === 'title') return { label: it.label ?? '', enabled: false }
-          // Standard clipboard/undo entries → native roles (act on the focused
-          // field, so copy/paste works in the address bar too).
-          const role = it.label ? EDIT_ROLES[it.label.trim().toLowerCase()] : undefined
-          if (role) return { label: it.label ?? '', role }
-          return {
-            label: it.label ?? '',
-            enabled: !it.disabled,
-            type: it.checked !== undefined ? 'checkbox' : 'normal',
-            checked: it.checked === true,
-            click: () => shell?.sendMenuCommand({ cmd: 'theme-menu', menu: mi, item: ii })
-          }
-        })
+        submenu: m.items.map((it, ii) => toTemplate(it, { menu: mi, item: ii }))
       })
     })
   } else {

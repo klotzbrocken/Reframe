@@ -32,7 +32,7 @@ import { UrlDialog } from './components/UrlDialog'
 import { DEFAULT_ENGINE_ID } from './shell/engines'
 import { useShell } from './shell/useShell'
 import { stripWaybackDisplay, unwrapWayback, waybackDisplay, wrapWayback } from './shell/wayback'
-import type { WaybackTimeline } from '../shared/types'
+import type { NativeMenuItem, WaybackTimeline } from '../shared/types'
 import { themeEngine, safeThemeId } from './theme/loader'
 import { MAC_THEMES, ownChrome } from './theme/types'
 import {
@@ -471,7 +471,11 @@ export function App() {
       else if (m.cmd === 'reload-wayback') {
         window.oldweb.navigate(m.id, `https://web.archive.org/web/${waybackRef.current}if_/${m.url}`)
       } else if (m.cmd === 'theme-menu') {
-        const it = nativeMenuRef.current[m.menu]?.items[m.item]
+        const top = nativeMenuRef.current[m.menu]?.items[m.item]
+        // `sub` is set when the click came from inside a submenu, so descend
+        // one level before looking for something to run.
+        const it =
+          m.sub !== undefined && top?.type === 'submenu' ? top.items[m.sub] : top
         if (it && it.type === 'item') it.onSelect?.()
       }
     })
@@ -1711,13 +1715,28 @@ export function App() {
             }
           },
           { type: 'sep' },
-          { type: 'title', label: 'Theme' },
-          ...themes.map(
-            (t): MenuItem => ({
-              type: 'item',
-              label: t.name,
-              checked: t.id === themeId,
-              onSelect: () => switchTheme(t.id)
+          // One submenu per platform, same split and the same wording as the
+          // theme picker in the flyout and in Settings — 25 themes in one flat
+          // list was longer than the screen in the native menu bar.
+          ...(
+            [
+              ['Windows', false],
+              ['Mac & misc', true]
+            ] as const
+          ).map(
+            ([group, isMac]): MenuItem => ({
+              type: 'submenu',
+              label: group,
+              items: themes
+                .filter((t) => MAC_THEMES.has(t.id) === isMac)
+                .map(
+                  (t): MenuItem => ({
+                    type: 'item',
+                    label: t.name,
+                    checked: t.id === themeId,
+                    onSelect: () => switchTheme(t.id)
+                  })
+                )
             })
           ),
           { type: 'sep' },
@@ -1749,17 +1768,16 @@ export function App() {
   const nativeMenus = isMac && layout.nativeMenus === true
   const nativeMenuList = nativeMenus ? menuModel.filter((m) => m.name !== 'Camino') : []
   nativeMenuRef.current = nativeMenuList
+  const serializeItem = (it: MenuItem): NativeMenuItem =>
+    it.type === 'item'
+      ? { type: 'item', label: it.label, disabled: it.disabled ?? false, checked: it.checked }
+      : it.type === 'title'
+        ? { type: 'title', label: it.label }
+        : it.type === 'submenu'
+          ? { type: 'submenu', label: it.label, items: it.items.map(serializeItem) }
+          : { type: 'sep' }
   const nativeMenuJson = JSON.stringify(
-    nativeMenuList.map((m) => ({
-      label: m.name,
-      items: m.items.map((it) =>
-        it.type === 'item'
-          ? { type: 'item', label: it.label, disabled: it.disabled ?? false, checked: it.checked }
-          : it.type === 'title'
-            ? { type: 'title', label: it.label }
-            : { type: 'sep' }
-      )
-    }))
+    nativeMenuList.map((m) => ({ label: m.name, items: m.items.map(serializeItem) }))
   )
   useEffect(() => {
     void window.oldweb.setNativeMenu(nativeMenus ? { menus: JSON.parse(nativeMenuJson) } : null)

@@ -136,6 +136,29 @@ body,
 .ow-menu__text {
   flex: 1 1 auto;
 }
+/* Submenu: carries .ow-menu__dropdown too, so each theme's own dropdown skin
+   (border, background, padding) applies to it without a second set of rules.
+   Positioning uses both classes so a theme's single-class rule can't win.
+   It hangs off a wrapper rather than off the parent row — see MenuBar.tsx for
+   why (the row is hovered whenever the submenu shows, and every theme turns a
+   hovered row's text white). */
+.ow-menu__subwrap {
+  position: relative;
+}
+.ow-menu__arrow {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  font-size: 9px;
+  line-height: 1;
+}
+.ow-menu__dropdown.ow-menu__sub {
+  display: none;
+  top: 0;
+  left: 100%;
+}
+.ow-menu__subwrap:hover > .ow-menu__dropdown.ow-menu__sub {
+  display: block;
+}
 
 /* Location-bar extras are opt-in per theme */
 .ow-loc-bookmarks,
