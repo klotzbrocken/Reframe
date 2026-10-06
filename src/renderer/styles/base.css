@@ -1939,22 +1939,24 @@ body,
 }
 .ow-fab__ddtabs {
   display: flex;
-  gap: 2px;
-  padding: 2px;
-  border-radius: 7px;
-  background: #e8ebf0;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #e2e7ef;
+  box-shadow: inset 0 1px 2px rgba(23, 58, 114, 0.1);
 }
 .ow-fab__ddtab {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
+  padding: 4px 11px;
   border: 1px solid transparent;
-  border-radius: 5px;
+  border-radius: 6px;
   background: transparent;
   font-size: 10px;
   font-weight: 700;
-  color: #737884;
+  color: #6b7280;
+  transition: background-color 0.12s ease, color 0.12s ease;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -1986,14 +1988,15 @@ body,
   --fab-icon-win: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Crect x='1.15' y='1.15' width='9.7' height='9.7'/%3E%3Cpath d='M6 1.15v9.7M1.15 6h9.7'/%3E%3C/svg%3E");
   --fab-icon-mac: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect x='1.15' y='2.15' width='9.7' height='7.7' rx='2' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3Ccircle cx='3.5' cy='4.4' r='.8' fill='%23000'/%3E%3Ccircle cx='5.9' cy='4.4' r='.8' fill='%23000'/%3E%3Ccircle cx='8.3' cy='4.4' r='.8' fill='%23000'/%3E%3C/svg%3E");
 }
-.ow-fab__ddtab:hover {
+.ow-fab__ddtab:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.75);
   color: #23272e;
 }
 .ow-fab__ddtab.is-active {
-  background: #fff;
-  border-color: #c9d4e4;
-  color: #173a72;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  background: linear-gradient(to bottom, #3b7ae4, #1f5fc4);
+  border-color: #1a4ea6;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(23, 58, 114, 0.3);
 }
 .ow-fab__ddrow {
   display: flex;
