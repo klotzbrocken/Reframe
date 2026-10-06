@@ -364,9 +364,14 @@ export function FloatingMenu({
               <span>Dec</span>
             </div>
 
-            {!isToday && timeline.years[year] === 0 && !timelineLoading && (
-              <div className="ow-fab__hint">No snapshots in {year} — try another year.</div>
-            )}
+            {/* Always present, for the same reason the month row is: appearing
+                and disappearing resized the panel under the pointer. One line is
+                reserved whether or not there is anything to say. */}
+            <div className="ow-fab__hint">
+              {!isToday && timeline.years[year] === 0 && !timelineLoading
+                ? `No snapshots in ${year} — try another year.`
+                : ' '}
+            </div>
           </div>
 
           <div className="ow-fab__div" />
