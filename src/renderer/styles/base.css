@@ -151,13 +151,20 @@ body,
   font-size: 9px;
   line-height: 1;
 }
+/* Hidden with `visibility`, not `display`, so the submenu is laid out and has a
+   real width before it is shown — MenuBar measures it to decide which side to
+   open on. Absolutely positioned, so being laid out costs no space. */
 .ow-menu__dropdown.ow-menu__sub {
-  display: none;
+  visibility: hidden;
   top: 0;
   left: 100%;
 }
+.ow-menu__dropdown.ow-menu__sub.is-left {
+  left: auto;
+  right: 100%;
+}
 .ow-menu__subwrap:hover > .ow-menu__dropdown.ow-menu__sub {
-  display: block;
+  visibility: visible;
 }
 
 /* Location-bar extras are opt-in per theme */

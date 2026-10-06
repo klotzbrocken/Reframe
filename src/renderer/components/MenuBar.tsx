@@ -14,6 +14,59 @@ export interface Menu {
   items: MenuItem[]
 }
 
+/**
+ * A nested menu and the row that opens it.
+ *
+ * The submenu is a SIBLING of its parent row, not a child of it. Every theme
+ * styles `.ow-menu__item:hover` with `color: #fff` for the highlight bar, and
+ * the submenu is only ever visible while that parent is hovered — nested
+ * inside, it inherited the white and its text vanished against the dropdown.
+ *
+ * It opens to the right, or to the left when there is no room. CSS cannot ask
+ * that question, so the side is measured when the pointer arrives: the submenu
+ * is hidden with `visibility`, not `display`, so it is already laid out and has
+ * a real width before it is ever shown.
+ */
+function SubMenu({
+  label,
+  items,
+  close
+}: {
+  label: string
+  items: MenuItem[]
+  close: () => void
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const subRef = useRef<HTMLDivElement>(null)
+  const [flip, setFlip] = useState(false)
+
+  const place = (): void => {
+    const wrap = wrapRef.current
+    const sub = subRef.current
+    if (!wrap || !sub) return
+    const r = wrap.getBoundingClientRect()
+    setFlip(r.right + sub.offsetWidth > window.innerWidth - 4)
+  }
+
+  return (
+    <div className="ow-menu__subwrap" ref={wrapRef} onMouseEnter={place}>
+      <div className="ow-menu__item has-sub">
+        <span className="ow-menu__check" aria-hidden />
+        <span className="ow-menu__text">{label}</span>
+        <span className="ow-menu__arrow" aria-hidden>
+          {flip ? '◂' : '▸'}
+        </span>
+      </div>
+      <div
+        ref={subRef}
+        className={'ow-menu__dropdown ow-menu__sub' + (flip ? ' is-left' : '')}
+      >
+        {items.map((sub, si) => renderItem(sub, si, close))}
+      </div>
+    </div>
+  )
+}
+
 /** One dropdown row. `close` shuts the whole menu after a selection — a click
  *  inside a submenu has to close the parent too. */
 function renderItem(it: MenuItem, key: number, close: () => void): ReactNode {
@@ -24,25 +77,7 @@ function renderItem(it: MenuItem, key: number, close: () => void): ReactNode {
         {it.label}
       </div>
     )
-  // The submenu is a SIBLING of its parent row, not a child of it. Every theme
-  // styles `.ow-menu__item:hover` with `color: #fff` for the highlight bar, and
-  // the submenu is only ever visible while that parent is hovered — nested
-  // inside, it inherited the white and its text vanished against the dropdown.
-  if (it.type === 'submenu')
-    return (
-      <div key={key} className="ow-menu__subwrap">
-        <div className="ow-menu__item has-sub">
-          <span className="ow-menu__check" aria-hidden />
-          <span className="ow-menu__text">{it.label}</span>
-          <span className="ow-menu__arrow" aria-hidden>
-            ▸
-          </span>
-        </div>
-        <div className="ow-menu__dropdown ow-menu__sub">
-          {it.items.map((sub, si) => renderItem(sub, si, close))}
-        </div>
-      </div>
-    )
+  if (it.type === 'submenu') return <SubMenu key={key} label={it.label} items={it.items} close={close} />
   return (
     <div
       key={key}
