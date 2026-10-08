@@ -35,7 +35,7 @@ the same limits apply here.
 
 ---
 
-## In place
+## The set
 
 | id | Browser | Year · Platform | Icon |
 |---|---|---|---|
@@ -53,24 +53,22 @@ the same limits apply here.
 | `ie5macosx` | Internet Explorer 5.1 (Mac OS X) | 2000 · Mac OS X DP4 | The Aqua "e", glossy and lit from above |
 | `netpositive` | NetPositive 2.2 (BeOS) | 2000 · BeOS R5 | Globe over yellow pages |
 | `netscape6` | Netscape Communicator 6.0 | 2000 · Windows | The "N" on a starfield, in a window frame |
+| `netscape4mac` | Netscape Navigator 4.x (Mac) | 2000 · Mac OS 9 | The "N" on teal over a black horizon |
 | `opera` | Opera 3.60 | 2000 · Windows | The red **O** |
 | `kmeleon` | K-Meleon 0.2 | 2000 · Windows 2000 | A green chameleon in a red disc |
+| `ie6` | Internet Explorer 6.0 | 2001 · Windows XP | The light blue "e" with its orbit ring |
 | `safari` | Safari 1.0 | 2003 · Mac OS X | The compass: metal ring, red and white needle |
 | `ns7modern` | Netscape 7.02 (Mac) | 2003 · Mac OS X | The "N" in a dark glossy Aqua disc |
 | `firefox` | Firefox 1.0 | 2004 · cross-platform | The fox wrapped around a blue globe |
+| `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | The glossy "e" crossed by a gold swoosh |
 | `camino` | Camino 2.0 | 2009 · Mac OS X | A pale wireframe globe |
 
 Plus `ie5` and `netscape`, which were already there, and the `reframe` fallback.
 
-## Still missing
+## Complete
 
-Nothing in the research folder covers these; they fall back to `reframe.png`.
-
-| id | Browser | Year · Platform | Where it stands |
-|---|---|---|---|
-| `ie6` | Internet Explorer 6.0 | 2001 · Windows XP | No source present at all |
-| `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | No source present at all |
-| `netscape4mac` | Netscape Navigator 4.x (Mac) | 2000 · Mac OS 9 | The installer is there (`extracted/netscape4mac`) but its icons sit in classic Mac **resource forks** that were never decoded — the `icl8` / `ICN#` resources still need extracting |
+Every one of the 25 themes has its own icon. `reframe.png` stays as the fallback
+for any theme added later.
 
 ## Two pairs are identical, and that is correct
 
