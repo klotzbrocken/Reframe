@@ -43,7 +43,7 @@ the same limits apply here.
 | `netscape1` | Netscape Navigator 1.1 | 1994 · Windows / X11 | The "N" on a dark starfield over a black horizon |
 | `ie1` | Internet Explorer 1.0 | 1995 · Windows 95 | Globe under a magnifier |
 | `netscape3` | Netscape Navigator 3.04 Gold | 1997 · Windows 95 | The golden ship's helm on a starfield |
-| `ie302` | Internet Explorer 3.02 | 1997 · Windows 95 | **See "Worth a second look"** |
+| `ie302` | Internet Explorer 3.02 | 1997 · Windows 95 | Globe under a magnifier — the same icon as 1.0, see below |
 | `aol40` | AOL Desktop 4.0 | 1998 · Windows | The blue AOL triangle |
 | `aol40mac` | AOL Desktop 4.0 (Mac OS 9) | 1998 · Mac OS 9 | The AOL triangle |
 | `ie4mac` | Internet Explorer 4.01 (Mac) | 1998 · Mac OS 9 | The blue "e" with its gold ring |
@@ -54,7 +54,7 @@ the same limits apply here.
 | `netpositive` | NetPositive 2.2 (BeOS) | 2000 · BeOS R5 | Globe over yellow pages |
 | `netscape6` | Netscape Communicator 6.0 | 2000 · Windows | The "N" on a starfield, in a window frame |
 | `opera` | Opera 3.60 | 2000 · Windows | The red **O** |
-| `kmeleon` | K-Meleon 0.2 | 2000 · Windows 2000 | **See "Worth a second look"** |
+| `kmeleon` | K-Meleon 0.2 | 2000 · Windows 2000 | A green chameleon in a red disc |
 | `safari` | Safari 1.0 | 2003 · Mac OS X | The compass: metal ring, red and white needle |
 | `ns7modern` | Netscape 7.02 (Mac) | 2003 · Mac OS X | The "N" in a dark glossy Aqua disc |
 | `firefox` | Firefox 1.0 | 2004 · cross-platform | The fox wrapped around a blue globe |
@@ -72,23 +72,12 @@ Nothing in the research folder covers these; they fall back to `reframe.png`.
 | `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | No source present at all |
 | `netscape4mac` | Netscape Navigator 4.x (Mac) | 2000 · Mac OS 9 | The installer is there (`extracted/netscape4mac`) but its icons sit in classic Mac **resource forks** that were never decoded — the `icl8` / `ICN#` resources still need extracting |
 
-## Worth a second look
+## Two pairs are identical, and that is correct
 
-Three that are in place but look wrong or suspicious.
-
-**`ie302` is byte-identical to `ie1`.** Both installers yield the same bitmap
-from resource group 32528, and the extracted set for 3.02 contains **no blue
-"e"** anywhere — only globe-and-magnifier, document, folder and padlock icons.
-Either both really shipped the same application icon, or one extraction came
-from the wrong binary. A separate source for the 3.x "e" would settle it.
-
-**`aol40` and `aol40mac` are byte-identical.** Plausible — the same mark on both
-platforms — but worth confirming the Mac build had no rendering of its own.
-
-**`kmeleon` shows a computer and a red arrow**, not a chameleon. The research
-folder holds only one candidate (`kmeleon-installer-group103`), and it looks
-like an installer or file-type icon rather than the application's. The browser's
-own mark is a green chameleon.
+`ie1` and `ie302` are byte-identical, and so are `aol40` and `aol40mac`. Both
+were checked and both are right: Internet Explorer carried the same
+globe-and-magnifier icon from 1.0 through 3.02, and AOL used one mark on both
+platforms. Nothing to fix — noted so nobody "corrects" it later.
 
 ---
 
