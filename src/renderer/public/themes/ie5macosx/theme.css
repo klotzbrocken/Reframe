@@ -421,9 +421,9 @@ body {
    The side panel with Favorites, History, Search, Scrapbook and Page Holder.
    Vertical tabs down the left edge open it; the selected tab joins the panel,
    the others stay on the pinstripe. base.css holds the layout. */
-.ow-exbar {
-  border-right: 1px solid var(--ie5x-line);
-}
+/* The closing edge belongs to whichever part is rightmost: collapsed that is
+   the tab strip, expanded it is the panel. Setting it on .ow-exbar too drew a
+   second line hard against the strip's own. */
 .ow-exbar__tabs {
   background:
     repeating-linear-gradient(
@@ -455,6 +455,7 @@ body {
 }
 .ow-exbar__panel {
   background: var(--ie5x-face);
+  border-right: 1px solid var(--ie5x-line);
 }
 .ow-exbar__hd {
   background: linear-gradient(to bottom, var(--ie5x-teal-dark), var(--ie5x-teal));
