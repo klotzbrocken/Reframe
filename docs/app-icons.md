@@ -62,21 +62,22 @@ the same limits apply here.
 | `firefox` | Firefox 1.0 | 2004 · cross-platform | The fox wrapped around a blue globe |
 | `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | The glossy "e" crossed by a gold swoosh |
 | `camino` | Camino 2.0 | 2009 · Mac OS X | A pale wireframe globe |
-| `netscape9` | Netscape Navigator 9 (Mac) | 2007 · Mac OS X | The glossy "N" orb — supplied directly, not from an installer; its flat grey backdrop was masked off |
+| `netscape9` | Netscape Navigator 9 | 2007 · Windows Vista | The glossy "N" orb |
+| `netscape9mac` | Netscape Navigator 9 (Mac) | 2007 · Mac OS X | The same orb — supplied directly rather than from an installer; its flat grey backdrop was masked off |
 
 Plus `ie5` and `netscape`, which were already there, and the `reframe` fallback.
 
 ## Complete
 
-All 26 themes have their own icon. `reframe.png` stays as the fallback for any
+All 27 themes have their own icon. `reframe.png` stays as the fallback for any
 theme added later.
 
 ## Two pairs are identical, and that is correct
 
-`ie1` and `ie302` are byte-identical, and so are `aol40` and `aol40mac`. Both
-were checked and both are right: Internet Explorer carried the same
-globe-and-magnifier icon from 1.0 through 3.02, and AOL used one mark on both
-platforms. Nothing to fix — noted so nobody "corrects" it later.
+`ie1` and `ie302` are byte-identical, `aol40` and `aol40mac` are, and so are
+`netscape9` and `netscape9mac`. All were checked and all are right: Internet Explorer carried the same
+globe-and-magnifier icon from 1.0 through 3.02, and AOL and Netscape each used
+one mark across both platforms. Nothing to fix — noted so nobody "corrects" it later.
 
 ---
 

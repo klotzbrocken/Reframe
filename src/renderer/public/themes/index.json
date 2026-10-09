@@ -121,6 +121,11 @@
   },
   {
     "id": "netscape9",
+    "name": "Netscape Navigator 9",
+    "era": "2007 \u00b7 Windows Vista"
+  },
+  {
+    "id": "netscape9mac",
     "name": "Netscape Navigator 9 (Mac)",
     "era": "2007 \u00b7 Mac OS X"
   },

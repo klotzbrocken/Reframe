@@ -263,7 +263,7 @@ export const MAC_THEMES: ReadonlySet<string> = new Set([
   'omniweb',
   'netscape4mac',
   'ns7modern',
-  'netscape9',
+  'netscape9mac',
   'aol40mac',
   'netpositive'
 ])

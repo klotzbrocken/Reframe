@@ -7,8 +7,8 @@
 <style>
 :root{--a:#0f7f86;--a2:#0b4b50;--ink:#1b1e26}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.65 'Lucida Grande','Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ink);background:#eceff2}
-header{background:linear-gradient(to bottom,#2aa6ad,var(--a) 55%,var(--a2));color:#fff;padding:40px 0 34px}
+body{margin:0;font:16px/1.65 'Segoe UI','Frutiger',Tahoma,'Helvetica Neue',Arial,sans-serif;color:var(--ink);background:#eef1f4}
+header{background:linear-gradient(to bottom,#4fb9c0,var(--a) 55%,var(--a2));color:#fff;padding:40px 0 34px}
 .in{max-width:740px;margin:0 auto;padding:0 24px}
 h1{margin:0;font-size:36px;line-height:1.1;letter-spacing:-.5px}
 .tag{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.22);font-size:13px;font-weight:700}
@@ -20,66 +20,65 @@ ul{list-style:none;padding:0;margin:0}
 li{position:relative;padding:11px 0 11px 28px;border-bottom:1px solid #e0e0e0}
 li::before{content:'N';position:absolute;left:3px;top:11px;color:var(--a);font-weight:700}
 li b{color:var(--ink)}
-code{font:13px 'Monaco','Courier New',monospace;background:#e3eff0;padding:1px 5px;border-radius:3px}
+code{font:13px 'Consolas','Monaco','Courier New',monospace;background:#e3eff0;padding:1px 5px;border-radius:3px}
 footer{font-size:12px;color:#8b8f9a;border-top:1px solid #e0e0e0;margin-top:36px;padding-top:16px}
 </style>
 </head>
 <body>
 <header><div class="in">
   <h1>Netscape Navigator 9</h1>
-  <div class="tag">Mac OS X · 2007</div>
-  <div class="era">The last one</div>
+  <div class="tag">Windows Vista · 2007</div>
+  <div class="era">The last one, on glass</div>
 </div></header>
 <div class="in">
-  <p class="lead">Thirteen years after Mosaic Netscape, the name came back one
-  final time — Firefox underneath, but wearing a silver Aqua skin of its own,
-  and trying to turn browsing into something social.</p>
+  <p class="lead">The Windows side of the final Netscape: Firefox 2 under the
+  surface, Aero on top, and a menu bar still in the window — the thing Internet
+  Explorer 7 had just taken away.</p>
 
   <h2>About this recreation</h2>
-  <p>The toolbar icons are the original bitmaps, placed at the sizes they were
-  drawn at and never rescaled. Everything around them — the brushed toolbar, the
-  pill address field, the bookmarks strip, the tabs, the status bar — is CSS, so
-  the window stays resizable instead of being one fixed 928&times;748
-  screenshot. The page inside it is the live modern web.</p>
-  <p>The traffic lights are the measured Mac OS X gems shared with Safari 1.0,
-  Netscape 7.02 and Internet Explorer 5.1.</p>
+  <p>The toolbar buttons are the original bitmaps, cut at the sizes they were
+  drawn at and never rescaled. The glass caption is the same Vista frame
+  Reframe's Internet Explorer 7 theme uses. Everything else — the bands, the
+  menus, the tabs, the fields, the green progress bar — is CSS, so the window
+  stays resizable instead of being one fixed 982&times;738 screenshot. The page
+  inside it is the live modern web.</p>
 
   <h2>Period details</h2>
   <ul>
-    <li><b>Back and Forward as one pill</b> — joined, each with its own lit and
-    dimmed artwork rather than a CSS fade, the way the original drew them.</li>
-    <li><b>The &ldquo;N&rdquo; at the far right</b> — the last place the letter
-    stood. It is also the throbber: still at rest, turning while a page
-    loads.</li>
-    <li><b>Friends&rsquo; Activity and Sitemail</b> — Navigator 9 tied itself to
-    Netscape.com: you could vote on pages, see what your friends had submitted,
-    and get mail from the site. All of it is long gone, so the two buttons are
-    here as period controls that do nothing, rather than being quietly
-    dropped.</li>
-    <li><b>Search set to Netscape</b> — the field offered Netscape&rsquo;s own
-    search alongside Google.</li>
-    <li><b>Lucida Grande throughout</b> — 13px in the chrome, 11px on the
-    bookmarks bar and tabs.</li>
+    <li><b>A menu bar, in 2007</b> — File, Edit, View, History, Bookmarks,
+    Tools, Help, sitting in the window where Vista-era Internet Explorer had
+    hidden its own. Netscape kept it in plain sight.</li>
+    <li><b>Back and Forward as one control</b> — joined, each carrying its own
+    lit and dimmed artwork rather than a CSS fade.</li>
+    <li><b>Caption text with a glow</b> — Vista drew window titles with a white
+    halo so they stayed readable wherever the glass picked up whatever was
+    behind it.</li>
+    <li><b>The icon gutter in menus</b> — the thin ruled column down the left of
+    every Vista dropdown, where the checkmarks and glyphs went.</li>
+    <li><b>Green progress</b> — Vista's status bar bar, not the blue one the Mac
+    build used.</li>
+    <li><b>The &ldquo;N&rdquo; at the right</b> — the last place the letter
+    stood, and the throbber: still at rest, turning while a page loads.</li>
   </ul>
 
-  <h2>Not included</h2>
-  <p>The screenshots this was built from show Navigator 9 with the
-  <code>del.icio.us</code> extension installed: a second bookmarks strip and a
-  docked sidebar. That was an add-on, not part of the browser, so neither is
-  reproduced here. The Link Pad sidebar is also absent — like the Explorer Bar
-  in the Internet Explorer 5.1 theme, a docked panel needs application code
-  rather than a stylesheet.</p>
+  <h2>The same browser, twice</h2>
+  <p>Reframe carries both builds, because they do not look alike. The Mac one is
+  brushed silver with the lights at the top left and the menus up in the system
+  bar; this one is glass and grey with its menus in the window and a title
+  across the top. Same release, same engine, two different ideas of what a
+  window is. Switch between <code>Netscape Navigator 9</code> and
+  <code>Netscape Navigator 9 (Mac)</code> to see it.</p>
 
   <h2>What happened next</h2>
   <p>Nothing. AOL stopped developing Navigator in December 2007, two months
-  after this release, and ended support the following year — pointing the
-  remaining users at Firefox, which is what Navigator 9 had been all along.</p>
+  after this release, and ended support the following year — pointing whoever
+  was left at Firefox, which is what Navigator 9 had been all along.</p>
 
   <footer>Netscape, Navigator and the Netscape &ldquo;N&rdquo; are trademarks of
-  their respective owners; Aqua, Mac OS X and the Apple name are trademarks of
-  Apple. Reframe is not affiliated with, sponsored by or endorsed by either.
-  This is a reconstruction made out of admiration — no vendor interface assets
-  are redistributed beyond what this historical homage needs.</footer>
+  their respective owners; Windows, Vista and Aero are trademarks of Microsoft.
+  Reframe is not affiliated with, sponsored by or endorsed by either. This is a
+  reconstruction made out of admiration — no vendor interface assets are
+  redistributed beyond what this historical homage needs.</footer>
 </div>
 </body>
 </html>
