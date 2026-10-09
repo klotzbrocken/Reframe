@@ -65,10 +65,13 @@ the same limits apply here.
 
 Plus `ie5` and `netscape`, which were already there, and the `reframe` fallback.
 
-## Complete
+## Still missing
 
-Every one of the 25 themes has its own icon. `reframe.png` stays as the fallback
-for any theme added later.
+| id | Browser | Year · Platform | Where it stands |
+|---|---|---|---|
+| `netscape9` | Netscape Navigator 9 (Mac) | 2007 · Mac OS X | No source. The theme's own `hb-nlogo.png` is a 26x29 toolbar glyph, not the application icon, and the icon-research folder stops at Netscape 6 |
+
+The other 25 all have one. `reframe.png` stays as the fallback.
 
 ## Two pairs are identical, and that is correct
 

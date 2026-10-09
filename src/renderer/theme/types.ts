@@ -43,6 +43,9 @@ export const TOOLBAR_ITEMS = [
   'preferences',
   // Internet Explorer 6.0 (Windows XP) toolbar set
   'messenger',
+  // Netscape Navigator 9 (Mac) toolbar set
+  'fas',
+  'sitemail',
   // NCSA Mosaic toolbar set
   'help',
   'loaddisk',
@@ -161,6 +164,8 @@ export interface ThemeManifest {
     paste?: string
     preferences?: string
     messenger?: string
+    fas?: string
+    sitemail?: string
     help?: string
     loaddisk?: string
     nsedit?: string
@@ -217,6 +222,8 @@ export const DEFAULT_LABELS: Required<NonNullable<ThemeManifest['labels']>> = {
   paste: 'Paste',
   preferences: 'Preferences',
   messenger: 'Messenger',
+  fas: "Friends' Activity",
+  sitemail: 'Sitemail',
   help: 'Help',
   loaddisk: 'Load to Disk',
   nsedit: 'Edit',
@@ -256,6 +263,7 @@ export const MAC_THEMES: ReadonlySet<string> = new Set([
   'omniweb',
   'netscape4mac',
   'ns7modern',
+  'netscape9',
   'aol40mac',
   'netpositive'
 ])

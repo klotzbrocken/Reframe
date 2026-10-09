@@ -120,6 +120,11 @@
     "era": "2004 \u00b7 cross-platform"
   },
   {
+    "id": "netscape9",
+    "name": "Netscape Navigator 9 (Mac)",
+    "era": "2007 \u00b7 Mac OS X"
+  },
+  {
     "id": "camino",
     "name": "Camino 2.0",
     "era": "2009 \u00b7 Mac OS X"

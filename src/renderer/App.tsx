@@ -1308,6 +1308,17 @@ export function App() {
       label: labels.messenger,
       onClick: () => {}
     },
+    // Netscape Navigator 9 (Mac): the Friends' Activity and Sitemail buttons
+    // reached Netscape.com's social features, which are long gone. Kept as
+    // inert period buttons, like IE6's Messenger above.
+    fas: {
+      label: labels.fas,
+      onClick: () => {}
+    },
+    sitemail: {
+      label: labels.sitemail,
+      onClick: () => {}
+    },
     // NCSA Mosaic: the Help (?) toolbar button opens the theme's About page.
     help: {
       label: labels.help,
