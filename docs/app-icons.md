@@ -62,16 +62,14 @@ the same limits apply here.
 | `firefox` | Firefox 1.0 | 2004 · cross-platform | The fox wrapped around a blue globe |
 | `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | The glossy "e" crossed by a gold swoosh |
 | `camino` | Camino 2.0 | 2009 · Mac OS X | A pale wireframe globe |
+| `netscape9` | Netscape Navigator 9 (Mac) | 2007 · Mac OS X | The glossy "N" orb — supplied directly, not from an installer; its flat grey backdrop was masked off |
 
 Plus `ie5` and `netscape`, which were already there, and the `reframe` fallback.
 
-## Still missing
+## Complete
 
-| id | Browser | Year · Platform | Where it stands |
-|---|---|---|---|
-| `netscape9` | Netscape Navigator 9 (Mac) | 2007 · Mac OS X | No source. The theme's own `hb-nlogo.png` is a 26x29 toolbar glyph, not the application icon, and the icon-research folder stops at Netscape 6 |
-
-The other 25 all have one. `reframe.png` stays as the fallback.
+All 26 themes have their own icon. `reframe.png` stays as the fallback for any
+theme added later.
 
 ## Two pairs are identical, and that is correct
 
