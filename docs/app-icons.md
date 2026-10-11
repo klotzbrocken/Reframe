@@ -60,6 +60,7 @@ the same limits apply here.
 | `safari` | Safari 1.0 | 2003 · Mac OS X | The compass: metal ring, red and white needle |
 | `ns7modern` | Netscape 7.02 (Mac) | 2003 · Mac OS X | The "N" in a dark glossy Aqua disc |
 | `firefox` | Firefox 1.0 | 2004 · cross-platform | The fox wrapped around a blue globe |
+| `ie8` | Internet Explorer 8 | 2009 · Windows 7 | The blue "e" with its gold orbit — supplied directly, already cut out |
 | `ie7` | Internet Explorer 7.0 | 2006 · Windows Vista | The glossy "e" crossed by a gold swoosh |
 | `camino` | Camino 2.0 | 2009 · Mac OS X | A pale wireframe globe |
 | `netscape9` | Netscape Navigator 9 | 2007 · Windows Vista | The glossy "N" orb |
@@ -69,7 +70,7 @@ Plus `ie5` and `netscape`, which were already there, and the `reframe` fallback.
 
 ## Complete
 
-All 27 themes have their own icon. `reframe.png` stays as the fallback for any
+All 28 themes have their own icon. `reframe.png` stays as the fallback for any
 theme added later.
 
 ## Two pairs are identical, and that is correct
