@@ -178,6 +178,8 @@ body {
   outline: none;
 }
 .ow-address-dropdown {
+  /* Hidden by default in base.css; themes opt in. */
+  display: block;
   flex: 0 0 auto;
   width: 13px;
   border: 0;
