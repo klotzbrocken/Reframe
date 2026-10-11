@@ -585,7 +585,8 @@ export function App() {
   // not cover the whole window (NetPositive's BeOS tab). Off restores opaque.
   useEffect(() => {
     const clear = manifest?.layout?.clearBacking === true
-    window.oldweb.setGlass(settings.menuStyle === 'vista' || clear)
+    const caption = manifest?.layout?.captionStyle ?? settings.menuStyle
+    window.oldweb.setGlass(caption === 'vista' || clear)
   }, [settings.menuStyle, manifest])
   // Retro "display" effect on page content: colour-depth reduction + dither, plus
   // the Classic Web Typography level. Both default OFF — pages render normally
@@ -2188,7 +2189,7 @@ export function App() {
   return (
     <div
       className="ow-root"
-      data-menu-style={settings.menuStyle || 'win98'}
+      data-menu-style={layout.captionStyle || settings.menuStyle || 'win98'}
       data-theme={themeId}
       data-own-chrome={ownChrome(themeId) ? '' : undefined}
       data-loading={loading ? '' : undefined}

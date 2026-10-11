@@ -1,0 +1,57 @@
+{
+  "id": "ie8",
+  "name": "Internet Explorer 8",
+  "era": "2009 · Windows 7",
+  "scrollbar": "vista",
+  "toolbar": ["back", "forward", "refresh", "stop"],
+  "menus": [],
+  "homeUrl": "https://www.microsoft.com",
+  "oldWebDate": "20090319",
+  "layout": {
+    "showBookmarkBar": true,
+    "showMenuBar": false,
+    "showStatusBar": true,
+    "showTabs": true,
+    "tabsPosition": "top",
+    "unifiedToolbar": true,
+    "showFavicon": true,
+    "commandBar": true,
+    "captionStyle": "vista"
+  },
+  "throbber": {
+    "kind": "css",
+    "label": "Working"
+  },
+  "labels": {
+    "address": "",
+    "go": "Go",
+    "back": "Back",
+    "forward": "Forward",
+    "refresh": "Refresh",
+    "stop": "Stop",
+    "home": "Home",
+    "search": "Bing",
+    "print": "Print",
+    "newTab": "New Tab"
+  },
+  "vars": {
+    "--ie8-chrome": "#eff3f9",
+    "--ie8-chrome-lo": "#dbe3ee",
+    "--ie8-bar": "#f3f6fa",
+    "--ie8-edge": "#9db3cc",
+    "--ie8-edge-soft": "#c6d4e4",
+    "--ie8-text": "#0d0d0d",
+    "--ie8-dim": "#6d6d6d",
+    "--ie8-field": "#ffffff",
+    "--ie8-field-edge": "#7b9ebd",
+    "--ie8-menu": "#f0f0f0",
+    "--ie8-menu-edge": "#979797",
+    "--ie8-hl-edge": "#aeccef",
+    "--ie8-hl-a": "#f2f7fe",
+    "--ie8-hl-b": "#e1ecfa",
+    "--ie8-tb-hover": "#8ba6c9",
+    "--ie8-fav-hover": "#a5bcd9",
+    "--ie8-link": "#0066cc",
+    "--ie8-font": "'Segoe UI', 'Frutiger', Tahoma, 'Helvetica Neue', Arial, sans-serif"
+  }
+}

@@ -14,7 +14,8 @@
     "showTabs": true,
     "unifiedToolbar": true,
     "showFavicon": true,
-    "commandBar": true
+    "commandBar": true,
+    "captionStyle": "vista"
   },
   "throbber": {
     "kind": "css",

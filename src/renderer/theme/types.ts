@@ -110,6 +110,10 @@ export interface ThemeManifest {
     addressPosition?: 'top' | 'bottom'
     /** Dock a left side panel beside the page (Opera 3.x HotList). */
     sidePanel?: 'hotlist' | 'explorer'
+    /** Pin the window caption to one era instead of following the user's
+     *  menu-style setting. For a theme whose whole point is a particular
+     *  window frame — IE 8 is Windows 7, a Win98 caption on it is wrong. */
+    captionStyle?: 'win98' | 'luna' | 'vista'
     /** Show a live clock at the right of the toolbar (Opera 3.x). */
     showClock?: boolean
     /** Render this theme's menus in the real macOS menu bar instead of an

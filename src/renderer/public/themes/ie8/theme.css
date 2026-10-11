@@ -1,0 +1,515 @@
+/* =====================================================================
+ * Windows Internet Explorer 8 — Windows 7 (2009)
+ *
+ * The Aero refinement of IE 7: the Back/Forward capsule with its history
+ * arrow, a wide address field with the domain picked out in black against a
+ * grey URL, the Bing box, the Favorites bar, and the tab row sharing its line
+ * with the command bar.
+ *
+ * The navigation and address buttons are original IE 8 resources, placed at
+ * their own sizes and never rescaled — every state (normal, hot, pressed,
+ * disabled) is a separate bitmap, the way the originals shipped. The caption
+ * is base.css's Vista/Win7 glass frame, the same one the IE 7 theme uses.
+ * Everything else — the bands, the fields, the tabs, the command bar — is CSS,
+ * so the window stays resizable instead of being one fixed 1135x758
+ * screenshot.
+ *
+ * Elements that base.css hides for themes to opt into are switched on
+ * explicitly below: the address dropdown and the tab favicon.
+ * ===================================================================== */
+
+body {
+  font-family: var(--ie8-font);
+  font-size: 12px;
+  color: var(--ie8-text);
+}
+
+.ow-root {
+  background: var(--ie8-chrome);
+}
+
+/* ---- Caption: base.css draws the glass; this is the mark and the title ---- */
+/* A <span> is inline, so width and height need a box first. */
+.ow-titlebar__icon {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  background: url('assets/fav-ie.png') center / contain no-repeat;
+}
+.ow-titlebar__text {
+  margin-left: 7px;
+  font: 12px var(--ie8-font);
+  color: #000;
+  /* Aero drew caption text with a white halo so it stayed legible over
+     whatever the glass picked up behind it. */
+  text-shadow:
+    0 0 10px #fff,
+    0 0 6px #fff,
+    0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+/* ---- Navigation row: capsule, address, search ------------------------- */
+.ow-toolbar {
+  min-height: 0;
+  height: 32px;
+  gap: 0;
+  align-items: center;
+  padding: 0 10px;
+  background: linear-gradient(to bottom, var(--ie8-chrome), var(--ie8-chrome-lo));
+  border-bottom: 1px solid var(--ie8-edge-soft);
+}
+.ow-toolbar .ow-btn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: center / contain no-repeat;
+  font-size: 0;
+}
+.ow-toolbar .ow-btn__icon,
+.ow-toolbar .ow-btn__label {
+  display: none;
+}
+
+/* Back and Forward are the round glass pearls, each state its own bitmap. */
+.ow-toolbar .ow-btn[data-action='back'],
+.ow-toolbar .ow-btn[data-action='forward'] {
+  width: 27px;
+  height: 27px;
+  min-width: 27px;
+}
+.ow-toolbar .ow-btn[data-action='back'] {
+  background-image: url('assets/zurueck_enabled.png');
+}
+.ow-toolbar .ow-btn[data-action='back']:hover:not(:disabled) {
+  background-image: url('assets/zurueck_hot.png');
+}
+.ow-toolbar .ow-btn[data-action='back']:active:not(:disabled) {
+  background-image: url('assets/zurueck_pressed.png');
+}
+.ow-toolbar .ow-btn[data-action='back']:disabled {
+  background-image: url('assets/zurueck_disabled.png');
+}
+.ow-toolbar .ow-btn[data-action='forward'] {
+  margin-right: 8px;
+  background-image: url('assets/vorwaerts_enabled.png');
+}
+.ow-toolbar .ow-btn[data-action='forward']:hover:not(:disabled) {
+  background-image: url('assets/vorwaerts_hot.png');
+}
+.ow-toolbar .ow-btn[data-action='forward']:active:not(:disabled) {
+  background-image: url('assets/vorwaerts_pressed.png');
+}
+.ow-toolbar .ow-btn[data-action='forward']:disabled {
+  background-image: url('assets/vorwaerts_disabled.png');
+}
+.ow-toolbar .ow-btn:disabled {
+  opacity: 1;
+}
+
+/* Refresh and Stop sit at the right-hand end of the address field, on their
+   own plate — in the original they are part of the field's frame. */
+.ow-toolbar .ow-btn[data-action='refresh'],
+.ow-toolbar .ow-btn[data-action='stop'] {
+  width: 26px;
+  height: 26px;
+  order: 3;
+}
+.ow-toolbar .ow-btn[data-action='refresh'] {
+  background-image: url('assets/aktualisieren_normal.png');
+}
+.ow-toolbar .ow-btn[data-action='refresh']:hover:not(:disabled) {
+  background-image: url('assets/aktualisieren_hot.png');
+}
+.ow-toolbar .ow-btn[data-action='refresh']:active:not(:disabled) {
+  background-image: url('assets/aktualisieren_pressed.png');
+}
+.ow-toolbar .ow-btn[data-action='stop'] {
+  background-image: url('assets/stop_normal.png');
+}
+.ow-toolbar .ow-btn[data-action='stop']:hover:not(:disabled) {
+  background-image: url('assets/stop_hot.png');
+}
+.ow-toolbar .ow-btn[data-action='stop']:active:not(:disabled) {
+  background-image: url('assets/stop_pressed.png');
+}
+
+/* ---- Address field ---------------------------------------------------- */
+.ow-addressbar {
+  flex: 1 1 auto;
+  min-width: 0;
+  order: 2;
+  gap: 0;
+  height: 22px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.ow-address-label {
+  display: none;
+}
+.ow-address-combo {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 0 0 4px;
+  background: var(--ie8-field);
+  border: 1px solid var(--ie8-field-edge);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.ow-address-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  /* The page's favicon arrives as an inline background-image, which outranks
+     anything set here. Only its size, position and repeat can be fixed from
+     CSS — without them it stretches across the field and the address bar takes
+     on the colour of the site. */
+  background: 2px center / 16px 16px no-repeat;
+  background-color: transparent;
+  padding: 0 2px 0 23px;
+  font: 12px var(--ie8-font);
+  color: var(--ie8-text);
+  outline: none;
+}
+/* Hidden by default in base.css; themes opt in. The arrow that drops the
+   list of recently visited addresses. */
+.ow-address-dropdown {
+  display: block;
+  flex: 0 0 auto;
+  width: 16px;
+  border: 0;
+  border-left: 1px solid var(--ie8-edge-soft);
+  background: none;
+  color: var(--ie8-dim);
+  font-size: 9px;
+  cursor: default;
+}
+
+/* ---- Bing search box -------------------------------------------------- */
+.ow-searchbox {
+  position: relative;
+  flex: 0 0 200px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  margin-left: 6px;
+  order: 4;
+  padding: 0 4px;
+  background: var(--ie8-field);
+  border: 1px solid var(--ie8-field-edge);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.ow-searchbox__monogram {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+  background: #f5a623;
+  color: #fff;
+  font: 700 10px var(--ie8-font);
+}
+.ow-searchbox__caret {
+  color: var(--ie8-dim);
+  font-size: 9px;
+}
+.ow-searchbox__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: url('assets/suchen_normal.png') right center / 16px 16px no-repeat;
+  background-color: transparent;
+  padding-right: 20px;
+  font: 12px var(--ie8-font);
+  color: var(--ie8-text);
+  outline: none;
+}
+.ow-searchbox__input::placeholder {
+  color: var(--ie8-dim);
+  font-style: italic;
+}
+.ow-searchbox__menu {
+  /* Lifted out of the toolbar's place in the paint order: the favorites bar
+     and the tab row come later in the markup and would cover it. */
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 100%;
+  margin: 1px 0 0;
+  list-style: none;
+  z-index: 60;
+  padding: 2px;
+  background: var(--ie8-menu);
+  border: 1px solid var(--ie8-menu-edge);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+}
+.ow-searchbox__option {
+  /* The monogram is display:flex, which makes a span block-level — without a
+     row here the engine name drops onto the line below it. */
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  font: 12px var(--ie8-font);
+}
+.ow-searchbox__option:hover {
+  border-color: var(--ie8-hl-edge);
+  background: linear-gradient(to bottom, var(--ie8-hl-a), var(--ie8-hl-b));
+}
+
+/* ---- Favorites bar ---------------------------------------------------- */
+.ow-personalbar {
+  height: 23px;
+  align-items: center;
+  gap: 2px;
+  padding: 0 10px;
+  background: var(--ie8-bar);
+  border-bottom: 1px solid var(--ie8-edge-soft);
+  font-size: 12px;
+}
+.ow-pbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  padding: 1px 7px;
+  font: 12px var(--ie8-font);
+  color: var(--ie8-text);
+  cursor: default;
+}
+.ow-pbar-btn:hover {
+  border-color: var(--ie8-fav-hover);
+  background: rgba(200, 222, 250, 0.5);
+}
+.ow-pbar-btn__icon {
+  width: 16px;
+  height: 16px;
+  background: url('assets/fav-ie.png') center / contain no-repeat;
+}
+
+/* ---- Tabs, sharing their line with the command bar -------------------- */
+.ow-tabstrip {
+  height: 30px;
+  align-items: flex-end;
+  gap: 1px;
+  padding: 0 14px;
+  background: linear-gradient(to bottom, var(--ie8-chrome), var(--ie8-chrome-lo));
+  border-bottom: 1px solid var(--ie8-edge);
+}
+.ow-tab {
+  height: 25px;
+  min-width: 110px;
+  max-width: 299px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 7px;
+  border: 1px solid var(--ie8-edge);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(to bottom, #e6ecf5, #d3ddeb);
+  font: 12px var(--ie8-font);
+  color: #333;
+}
+.ow-tab.is-active {
+  height: 27px;
+  background: linear-gradient(to bottom, #fefefe, #f1f5fa);
+  color: #000;
+}
+/* Hidden by default in base.css; themes opt in. */
+.ow-tab__favicon {
+  display: block;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+}
+.ow-tab__title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* The close box showed on the active tab only, and only with more than one. */
+.ow-tab__close {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: url('assets/tabclose.png') center / contain no-repeat;
+  font-size: 0;
+  cursor: default;
+}
+.ow-tab.is-active .ow-tab__close {
+  display: block;
+}
+.ow-tab-new {
+  width: 30px;
+  height: 25px;
+  border: 0;
+  background: url('assets/tab-new.png') center / contain no-repeat;
+  font-size: 0;
+  cursor: default;
+}
+
+/* ---- Command bar (shared with the IE 7 theme) ------------------------- */
+.ow-cmdbar {
+  height: 23px;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+}
+.ow-cmdbtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  padding: 1px 6px;
+  font: 12px var(--ie8-font);
+  color: var(--ie8-text);
+  cursor: default;
+}
+.ow-cmdbtn:hover {
+  border-color: var(--ie8-tb-hover);
+  background: linear-gradient(to bottom, var(--ie8-hl-a), var(--ie8-hl-b));
+}
+.ow-cmdbtn__label {
+  display: inline;
+}
+
+/* ---- Menus (Windows 7) ------------------------------------------------ */
+.ow-menu__dropdown {
+  min-width: 200px;
+  padding: 2px;
+  background: var(--ie8-menu);
+  border: 1px solid var(--ie8-menu-edge);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+.ow-menu__item {
+  padding: 2px 10px 2px 30px;
+  line-height: 18px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  /* The ruled icon gutter down the left of every Windows 7 menu. */
+  background:
+    linear-gradient(to right, transparent 26px, #e2e3e3 26px 27px, #fff 27px 28px, transparent 28px)
+      no-repeat;
+}
+.ow-menu__item:hover:not(.is-disabled) {
+  border-color: var(--ie8-hl-edge);
+  background-image:
+    linear-gradient(to right, transparent 26px, #e2e3e3 26px 27px, #fff 27px 28px, transparent 28px),
+    linear-gradient(to bottom, var(--ie8-hl-a), var(--ie8-hl-b));
+}
+.ow-menu__item.is-disabled {
+  color: #8d8d8d;
+}
+.ow-menu__sep {
+  height: 1px;
+  margin: 3px 0 3px 30px;
+  background: #e0e0e0;
+  border-bottom: 1px solid #fff;
+}
+
+/* ---- Content and status bar ------------------------------------------- */
+.ow-content {
+  background: #fff;
+  border-top: 1px solid var(--ie8-edge);
+}
+.ow-statusbar {
+  height: 20px;
+  align-items: center;
+  padding: 0 10px;
+  background: linear-gradient(to bottom, #f4f7fb, #e4eaf2);
+  border-top: 1px solid var(--ie8-edge-soft);
+  font-size: 12px;
+  color: var(--ie8-text);
+}
+.ow-status-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Windows 7's green progress bar. */
+.ow-progress {
+  height: 13px;
+  border: 1px solid #bcbcbc;
+  background: #f0f0f0;
+}
+.ow-progress__bar {
+  background: linear-gradient(to bottom, #a6ee9c, #3fc02f 50%, #2aa81d 51%, #6fd85f);
+}
+
+/* ---- Address history list --------------------------------------------- */
+.ow-address-list {
+  background: #fff;
+  border: 1px solid var(--ie8-menu-edge);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+}
+.ow-address-item {
+  padding: 2px 8px;
+  border: 1px solid transparent;
+}
+.ow-address-item:hover,
+.ow-address-item.is-sel {
+  border-color: var(--ie8-hl-edge);
+  background: linear-gradient(to bottom, var(--ie8-hl-a), var(--ie8-hl-b));
+}
+
+/* Command-bar icons: original 16px resources, one per data-action. */
+.ow-cmdbtn__icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  background: center / contain no-repeat;
+}
+.ow-cmdbtn[data-action='home'] .ow-cmdbtn__icon {
+  background-image: url('assets/cmd-home.png');
+}
+.ow-cmdbtn[data-action='feeds'] .ow-cmdbtn__icon {
+  background-image: url('assets/cmd-feeds.png');
+}
+.ow-cmdbtn[data-action='print'] .ow-cmdbtn__icon {
+  background-image: url('assets/cmd-print.png');
+}
+.ow-cmdbtn[data-action='help'] .ow-cmdbtn__icon {
+  background-image: url('assets/cmd-help.png');
+}
+
+/* The command bar's own dropdowns, right-aligned under their button. */
+.ow-cmd-menu {
+  min-width: 200px;
+  padding: 2px;
+  background: var(--ie8-menu);
+  border: 1px solid var(--ie8-menu-edge);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+  font: 12px var(--ie8-font);
+}
+.ow-cmd-item {
+  padding: 2px 10px 2px 30px;
+  line-height: 18px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+}
+.ow-cmd-item:hover {
+  border-color: var(--ie8-hl-edge);
+  background: linear-gradient(to bottom, var(--ie8-hl-a), var(--ie8-hl-b));
+}

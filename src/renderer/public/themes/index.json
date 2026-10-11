@@ -130,6 +130,11 @@
     "era": "2007 \u00b7 Mac OS X"
   },
   {
+    "id": "ie8",
+    "name": "Internet Explorer 8",
+    "era": "2009 \u00b7 Windows 7"
+  },
+  {
     "id": "camino",
     "name": "Camino 2.0",
     "era": "2009 \u00b7 Mac OS X"
