@@ -1504,6 +1504,19 @@ body,
   color: #fff;
   box-shadow: 0 0 0 1.5px rgba(47, 134, 224, 0.5), 0 2px 5px rgba(0, 0, 0, 0.4);
 }
+/* "Hide the Reframe mark": invisible at rest, but still the only way into the
+   quick menu — so it stays in the layout and fades back in when the pointer
+   comes near, or whenever the panel is open. opacity keeps it hoverable;
+   display or visibility would not. */
+.ow-root[data-fab-mark='hidden'] .ow-fab__btn {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.ow-root[data-fab-mark='hidden'] .ow-fab__btn:hover,
+.ow-root[data-fab-mark='hidden'] .ow-fab__btn:focus-visible,
+.ow-root[data-fab-mark='hidden'] .ow-fab.is-open .ow-fab__btn {
+  opacity: 1;
+}
 .ow-fab__btn:hover .ow-fab__mark--btn {
   background: linear-gradient(160deg, #4a9cf2, #2f74d4);
   box-shadow: 0 0 0 2px rgba(47, 134, 224, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);

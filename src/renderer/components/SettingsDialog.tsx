@@ -14,6 +14,16 @@ export interface Settings {
   /** Webmail URL the Mail button opens (when not using the local app). */
   mailUrl?: string
   defaultTheme?: string
+  /** Start in the theme last switched to, rather than `defaultTheme`.
+   *  Default true — what people expect, and `defaultTheme` is left untouched
+   *  so turning this off restores the fixed start theme exactly. */
+  rememberTheme?: boolean
+  /** The theme last switched to. Only read when `rememberTheme` is on. */
+  lastTheme?: string
+  /** Hide the Reframe mark in the corner. It stays reachable: invisible at
+   *  rest, it fades in when the pointer comes near, since it is the only way
+   *  into the quick menu. */
+  hideFabMark?: boolean
   waybackYear?: number
   /** Wayback month 1–12 (paired with waybackYear by the flyout). */
   waybackMonth?: number
@@ -117,6 +127,8 @@ export function SettingsDialog({
   const [theme, setTheme] = useState(settings.defaultTheme || 'ie5')
   const [engine, setEngine] = useState(settings.searchEngine || DEFAULT_ENGINE_ID)
   const [splash, setSplash] = useState(settings.themeSplash !== false)
+  const [rememberTheme, setRememberTheme] = useState(settings.rememberTheme !== false)
+  const [hideFabMark, setHideFabMark] = useState(settings.hideFabMark ?? false)
   const [menuStyle, setMenuStyle] = useState(settings.menuStyle || 'win98')
   const [menuFontSize, setMenuFontSize] = useState(settings.menuFontSize || 'normal')
   const [labelFontSize, setLabelFontSize] = useState(settings.labelFontSize || 'normal')
@@ -261,8 +273,26 @@ export function SettingsDialog({
           </label>
 
             <label className="ow-field ow-field--check">
+              <input
+                type="checkbox"
+                checked={rememberTheme}
+                onChange={(e) => setRememberTheme(e.target.checked)}
+              />
+              <span>Start in the theme I used last</span>
+            </label>
+
+            <label className="ow-field ow-field--check">
               <input type="checkbox" checked={splash} onChange={(e) => setSplash(e.target.checked)} />
               <span>Show theme splash on switch</span>
+            </label>
+
+            <label className="ow-field ow-field--check">
+              <input
+                type="checkbox"
+                checked={hideFabMark}
+                onChange={(e) => setHideFabMark(e.target.checked)}
+              />
+              <span>Hide the Reframe mark (still opens on hover)</span>
             </label>
 
             <label className="ow-field ow-field--check">
@@ -455,6 +485,8 @@ export function SettingsDialog({
                 mailUseLocal: mailUseLocal || undefined,
                 mailUrl: mailUrl.trim() || undefined,
                 defaultTheme: theme,
+                rememberTheme,
+                hideFabMark,
                 searchEngine: engine,
                 themeSplash: splash,
                 menuStyle: menuStyle as 'win98' | 'luna' | 'vista',

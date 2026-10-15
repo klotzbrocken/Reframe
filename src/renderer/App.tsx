@@ -135,7 +135,11 @@ export function App() {
     // "--theme=<id>" launch parameter (main appends it as ?theme=<id> to the
     // chrome URL): overrides the saved theme for this run only, not persisted.
     const param = new URLSearchParams(window.location.search).get('theme')
-    return safeThemeId(param || loadSettings().defaultTheme)
+    const s = loadSettings()
+    // Start where we left off unless the user asked for a fixed theme. The
+    // chosen default is kept either way, so turning the option off restores it.
+    const start = s.rememberTheme !== false ? s.lastTheme || s.defaultTheme : s.defaultTheme
+    return safeThemeId(param || start)
   })
   const [manifest, setManifest] = useState<ThemeManifest | null>(null)
 
@@ -550,6 +554,9 @@ export function App() {
     if (id === themeId) return
     if (settings.themeSplash !== false) window.oldweb.showThemeSplash(id)
     setThemeId(id)
+    // Switching from the menu or the flyout used to be forgotten on restart —
+    // only the Settings default survived, which read as the app ignoring you.
+    if (settings.rememberTheme !== false) saveSettings({ ...settings, lastTheme: id })
   }
   const setConnectionSpeed = (id: Settings['connectionSpeed']): void => {
     saveSettings({ ...settings, connectionSpeed: id })
@@ -2190,6 +2197,7 @@ export function App() {
     <div
       className="ow-root"
       data-menu-style={layout.captionStyle || settings.menuStyle || 'win98'}
+      data-fab-mark={settings.hideFabMark ? 'hidden' : undefined}
       data-theme={themeId}
       data-own-chrome={ownChrome(themeId) ? '' : undefined}
       data-loading={loading ? '' : undefined}

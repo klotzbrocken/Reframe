@@ -1,34 +1,18 @@
 // Bump WHATS_NEW_VERSION whenever the notes below change — App.tsx shows this
 // dialog automatically once per version (tracked in localStorage), and it's also
 // reachable any time from the Reframe ▸ What's New menu.
-export const WHATS_NEW_VERSION = '1.16.0'
+export const WHATS_NEW_VERSION = '1.17.0'
 
 const KOFI = 'https://ko-fi.com/N4N11K1NC'
 
 const NOTES: { title: string; body: string }[] = [
   {
-    title: 'Three more browsers',
-    body: 'Netscape Navigator 9 arrives twice — once for Mac OS X in brushed silver, once for Windows Vista behind Aero glass. Same release, same engine underneath, two completely different ideas of what a window is. Alongside them, Internet Explorer 8 on Windows 7: the Back and Forward pearls, Refresh and Stop tucked into the address field, and the tab row sharing its line with the command bar.'
+    title: 'Reframe starts where you left off',
+    body: 'Switch theme from a menu or the quick controls and that is the theme you get next time. Until now only the one picked in Settings survived a restart, which read as the app ignoring you. There is a switch beside the theme list if you would rather always start in the same one — your chosen theme is kept either way.'
   },
   {
-    title: 'Every theme brings its own icon',
-    body: 'Switch theme and the icon in the Dock or the taskbar changes with it — all 28 of them now, drawn from the original installers wherever one survives. The app’s own file icon is unchanged; only the running one follows the theme.'
-  },
-  {
-    title: 'The Explorer Bar',
-    body: 'Internet Explorer 5.1 for Mac gets the side panel back: Favorites, History, Search, Scrapbook and Page Holder, opened from the vertical tabs at the left edge. Scrapbook keeps a picture of a page so you can find it again by sight; Page Holder pins one page’s links while you follow them in the main window.'
-  },
-  {
-    title: 'A shorter theme menu',
-    body: 'The theme list in each browser’s Help menu is now two submenus, Windows and Mac & misc, instead of one list longer than the screen. A submenu with no room to its right opens to the left.'
-  },
-  {
-    title: 'The flyout holds still',
-    body: 'The month slider used to appear out of nowhere when you started time‑travelling, which moved the year slider out from under the pointer. It is always there now, greyed out until you pick a year. The year readout is smaller, and the selected platform tab is no longer easy to miss.'
-  },
-  {
-    title: 'Fixes',
-    body: 'A stray pixel column in the Internet Explorer 5.1 artwork drew a thin line beside the spinning “e” whenever it was at rest. Colour depth no longer blanks big pages. And the address bar in the Netscape 9 themes no longer takes on the colour of whatever site you are looking at.'
+    title: 'The mark in the corner can step aside',
+    body: 'Settings can hide the little Reframe mark for anyone who wants nothing but the period chrome on screen. It is still there when you need it: move the pointer into that corner and it fades back in, since it is the way into the quick controls.'
   }
 ]
 
