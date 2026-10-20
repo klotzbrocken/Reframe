@@ -20,9 +20,10 @@ export interface Settings {
   rememberTheme?: boolean
   /** The theme last switched to. Only read when `rememberTheme` is on. */
   lastTheme?: string
-  /** Hide the Reframe mark in the corner. It stays reachable: invisible at
-   *  rest, it fades in when the pointer comes near, since it is the only way
-   *  into the quick menu. */
+  /** Auto-hide the quick controls: the mark in the corner is invisible at rest
+   *  and fades in when the pointer comes near. Default false — always shown.
+   *  (Key kept from 1.17.0, where the same behaviour was called "hide the
+   *  Reframe mark", so an existing choice survives the rename.) */
   hideFabMark?: boolean
   waybackYear?: number
   /** Wayback month 1–12 (paired with waybackYear by the flyout). */
@@ -292,7 +293,7 @@ export function SettingsDialog({
                 checked={hideFabMark}
                 onChange={(e) => setHideFabMark(e.target.checked)}
               />
-              <span>Hide the Reframe mark (still opens on hover)</span>
+              <span>Auto-hide the quick controls (shown on hover)</span>
             </label>
 
             <label className="ow-field ow-field--check">

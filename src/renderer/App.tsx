@@ -2193,11 +2193,15 @@ export function App() {
     />
   )
 
+  // `data-manual-drag` (macOS only): the caption is taken out of the drag
+  // region so mouse events reach the DOM at all, and the main process moves
+  // the window instead — see BrowserShell.startWindowDrag.
   return (
     <div
       className="ow-root"
       data-menu-style={layout.captionStyle || settings.menuStyle || 'win98'}
       data-fab-mark={settings.hideFabMark ? 'hidden' : undefined}
+      data-manual-drag={navigator.userAgent.includes('Macintosh') ? '' : undefined}
       data-theme={themeId}
       data-own-chrome={ownChrome(themeId) ? '' : undefined}
       data-loading={loading ? '' : undefined}
