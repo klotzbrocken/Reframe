@@ -50,6 +50,8 @@ const api: OldwebAPI = {
   getTabs: () => ipcRenderer.invoke('shell:getTabs'),
   minimizeWindow: () => ipcRenderer.invoke('shell:minimizeWindow'),
   toggleMaximizeWindow: () => ipcRenderer.invoke('shell:toggleMaximizeWindow'),
+  startWindowDrag: () => ipcRenderer.invoke('shell:startWindowDrag'),
+  endWindowDrag: () => ipcRenderer.invoke('shell:endWindowDrag'),
   closeWindow: () => ipcRenderer.invoke('shell:closeWindow'),
   isWindowMaximized: () => ipcRenderer.invoke('shell:isWindowMaximized'),
   onEvent: (handler: (event: ShellEvent) => void) => {

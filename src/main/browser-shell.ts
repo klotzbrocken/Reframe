@@ -7,6 +7,7 @@ import {
   dialog,
   clipboard,
   nativeImage,
+  screen,
   shell as electronShell
 } from 'electron'
 import * as electronModule from 'electron'
@@ -214,6 +215,44 @@ export class BrowserShell {
     else this.win.maximize()
   }
 
+  /**
+   * Drag the window by its title bar, on macOS.
+   *
+   * `-webkit-app-region: drag` is declared on the caption and measures
+   * correctly in the DOM, but the chrome lives in a WebContentsView inside a
+   * BaseWindow, and a draggable region declared in a child view does not reach
+   * the window on macOS — only the few exposed pixels of window background at
+   * the very edge moved it, and AppKit logged "Window move completed without
+   * beginning" for every attempt.
+   *
+   * So the move happens here instead: remember where the cursor and the window
+   * were when the press started, then follow the cursor until the renderer says
+   * the button came up. The cursor is polled rather than driven by mousemove,
+   * because the pointer leaves the view during a fast drag and the events stop
+   * arriving. Windows and Linux are left alone — the CSS region works there.
+   */
+  private dragTimer: NodeJS.Timeout | null = null
+
+  startWindowDrag(): void {
+    if (process.platform !== 'darwin') return
+    this.endWindowDrag()
+    if (this.win.isDestroyed() || this.win.isMaximized() || this.win.isFullScreen()) return
+    const from = screen.getCursorScreenPoint()
+    const [wx, wy] = this.win.getPosition()
+    this.dragTimer = setInterval(() => {
+      if (this.win.isDestroyed()) return this.endWindowDrag()
+      const p = screen.getCursorScreenPoint()
+      this.win.setPosition(wx + (p.x - from.x), wy + (p.y - from.y))
+    }, 16)
+  }
+
+  endWindowDrag(): void {
+    if (this.dragTimer) {
+      clearInterval(this.dragTimer)
+      this.dragTimer = null
+    }
+  }
+
   closeWindow(): void {
     this.win.close()
   }
@@ -306,6 +345,7 @@ export class BrowserShell {
    *  would pin them regardless. No events are emitted — the chrome that would
    *  receive them is going away in the same breath. */
   dispose(): void {
+    this.endWindowDrag()
     for (const tab of this.tabs.values()) {
       try {
         tab.view.webContents.close()

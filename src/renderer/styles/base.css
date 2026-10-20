@@ -68,9 +68,26 @@ body,
   text-overflow: ellipsis;
 }
 
+/* No `no-drag` here on purpose. The buttons carry their own below, so this
+   container never needed it — and several Mac themes stretch it across the
+   whole caption with `flex: 1` to push the close box left and the zoom widget
+   right. With the container opted out, the only draggable part left was the
+   5px padding of .ow-titlebar: you had to hit the very edge to move the
+   window. Keeping the opt-out on the buttons alone makes that independent of
+   which stylesheet happens to load last. */
 .ow-titlebar__controls {
   display: flex;
   flex: 0 0 auto;
+}
+
+/* macOS drags the window from the main process (see BrowserShell.startWindowDrag),
+   because AppKit begins and immediately aborts a move started from a drag region
+   inside this window's child view — "Window move completed without beginning".
+   A drag region also swallows mouse events before they reach the DOM, so the
+   caption has to be handed back to the renderer for the press to be seen at all.
+   The attribute selector outranks the plain .ow-titlebar rules themes write. */
+.ow-root[data-manual-drag] .ow-titlebar,
+.ow-root[data-manual-drag] .ow-titlebar__controls {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }

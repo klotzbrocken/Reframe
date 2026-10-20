@@ -182,6 +182,9 @@ export interface OldwebAPI {
   // Window controls (the chrome is frameless; the title bar owns these).
   minimizeWindow(): Promise<void>
   toggleMaximizeWindow(): Promise<void>
+  /** Drag the window by its title bar (macOS; see BrowserShell.startWindowDrag). */
+  startWindowDrag(): Promise<void>
+  endWindowDrag(): Promise<void>
   closeWindow(): Promise<void>
   isWindowMaximized(): Promise<boolean>
   /** Subscribe to engine events. Returns an unsubscribe function. */
