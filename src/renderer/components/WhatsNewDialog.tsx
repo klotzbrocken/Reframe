@@ -1,18 +1,18 @@
 // Bump WHATS_NEW_VERSION whenever the notes below change — App.tsx shows this
 // dialog automatically once per version (tracked in localStorage), and it's also
 // reachable any time from the Reframe ▸ What's New menu.
-export const WHATS_NEW_VERSION = '1.17.0'
+export const WHATS_NEW_VERSION = '1.18.0'
 
 const KOFI = 'https://ko-fi.com/N4N11K1NC'
 
 const NOTES: { title: string; body: string }[] = [
   {
-    title: 'Reframe starts where you left off',
-    body: 'Switch theme from a menu or the quick controls and that is the theme you get next time. Until now only the one picked in Settings survived a restart, which read as the app ignoring you. There is a switch beside the theme list if you would rather always start in the same one — your chosen theme is kept either way.'
+    title: 'The window moves again',
+    body: 'Dragging a window by its title bar did nothing on macOS — only a few pixels at the very edge worked, in every theme. The move is now carried out by the app itself rather than left to the window system, which was starting it and immediately giving up.'
   },
   {
-    title: 'The mark in the corner can step aside',
-    body: 'Settings can hide the little Reframe mark for anyone who wants nothing but the period chrome on screen. It is still there when you need it: move the pointer into that corner and it fades back in, since it is the way into the quick controls.'
+    title: 'One switch for the quick controls',
+    body: 'The last release had two settings for the little mark in the corner, sitting next to each other and sounding almost the same. There is one now: the quick controls are either always on screen, or auto‑hidden until you move the pointer into that corner. Removing them altogether is gone — they are the only way to the time machine, the modem and the comparison.'
   }
 ]
 
