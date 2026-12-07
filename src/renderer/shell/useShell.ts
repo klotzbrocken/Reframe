@@ -32,7 +32,7 @@ export interface ShellActions {
 const empty: ShellState = { tabs: [], activeId: null, statusText: '', maximized: false }
 
 /** Subscribes to engine events and exposes a React-friendly state + actions. */
-export function useShell(onLoadStart?: () => void): {
+export function useShell(onLoadStart?: () => void, newTabTheme?: string): {
   state: ShellState
   actions: ShellActions
   oldWeb: boolean
@@ -69,7 +69,10 @@ export function useShell(onLoadStart?: () => void): {
   }, [])
 
   const actions: ShellActions = {
-    newTab: () => window.oldweb.createTab(),
+    newTab: async () => {
+      const id = await window.oldweb.createTab()
+      if (newTabTheme) await window.oldweb.openThemePage(id, newTabTheme, 'newtab')
+    },
     closeTab: (id) => window.oldweb.closeTab(id),
     activate: (id) => window.oldweb.activateTab(id),
     navigate: (input) => {

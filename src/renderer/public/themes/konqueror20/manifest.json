@@ -1,0 +1,60 @@
+{
+  "id": "konqueror20",
+  "name": "Konqueror · KDE 2.0",
+  "era": "2000 · KDE / Unix",
+  "oldWebDate": "20001023",
+  "homeUrl": "https://kde.org",
+  "toolbar": [
+    "back",
+    "forward",
+    "home",
+    "refresh",
+    "stop",
+    "|",
+    "print",
+    "hotlist"
+  ],
+  "menus": [
+    "Location",
+    "Edit",
+    "View",
+    "Go",
+    "Bookmarks",
+    "Settings",
+    "Window",
+    "Help"
+  ],
+  "layout": {
+    "showMenuBar": true,
+    "showStatusBar": true,
+    "showTabs": false,
+    "sidePanel": "navigator",
+    "ownCaption": true,
+    "showFavicon": true
+  },
+  "labels": {
+    "address": "Location:",
+    "reload": "Reload",
+    "favadd": "Bookmark this page",
+    "preferences": "Customize Reframe",
+    "hotlist": "Navigation Panel"
+  },
+  "throbber": {
+    "kind": "css",
+    "label": "Loading"
+  },
+  "vars": {
+    "--ow-face": "#d6d3ce",
+    "--ow-text": "#18212c",
+    "--ow-highlight": "#285895",
+    "--ow-field": "#ffffff",
+    "--ow-face-dark": "#585b61",
+    "--ow-face-light": "#ffffff",
+    "--ow-face-darker": "#37414a",
+    "--ow-titlebar": "#285895",
+    "--ow-font": "Tahoma, Arial, sans-serif",
+    "--skin-edge": "#585b61",
+    "--skin-accent": "#285895"
+  },
+  "group": "unix"
+}

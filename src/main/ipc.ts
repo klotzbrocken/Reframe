@@ -29,6 +29,7 @@ export function registerIpc(getShell: () => BrowserShell | null): void {
   }
 
   handle('shell:createTab', (_e, url) => s()?.createTab(asString(url) || undefined))
+  handle('shell:showTabMenu', (_e, id) => validId(id) && s()?.showTabMenu(id))
   handle('shell:closeTab', (_e, id) => (validId(id) ? s()?.closeTab(id) : undefined))
   handle('shell:activateTab', (_e, id) => (validId(id) ? s()?.activateTab(id) : undefined))
   handle('shell:navigate', (_e, id, input) =>
@@ -124,7 +125,7 @@ export function registerIpc(getShell: () => BrowserShell | null): void {
     }
   })
   handle('shell:setScrollbar', (_e, style) => s()?.setScrollbarStyle(asString(style)))
-  handle('shell:setCrt', (_e, on) => s()?.setCrt(asBool(on)))
+  handle('shell:setCrt', (_e, on) => s()?.setCrt(on === 'static' ? 'static' : asBool(on)))
   handle('window:setGlass', (_e, on) => s()?.setGlass(asBool(on)))
   handle('wayback:months', (_e, url, year) => s()?.waybackMonths(asString(url), Number(year)) ?? [])
   handle('shell:print', (_e, id) => (validId(id) ? s()?.print(id) : undefined))

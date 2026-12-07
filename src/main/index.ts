@@ -17,8 +17,10 @@ import { fileURLToPath, pathToFileURL } from 'url'
 import { dirname, relative, isAbsolute } from 'path'
 import electronUpdater from 'electron-updater'
 import type { MenuItemConstructorOptions } from 'electron'
-import { BrowserShell } from './browser-shell'
+import { BrowserShell, isAuthHost } from './browser-shell'
 import { registerIpc } from './ipc'
+import { setHeaderRewrite } from './adblock'
+import { relaxImgDataCsp } from './csp'
 import { pageUrl } from './page-url'
 import type { NativeMenuItem, NativeMenuModel } from '../shared/types'
 import { isAllowedExternal } from '../shared/url'
@@ -64,13 +66,19 @@ const SEC_CH_UA_PLATFORM =
       : '"Linux"'
 const SEC_CH_UA_PLATFORM_VERSION = `"${process.getSystemVersion()}"`
 const SEC_CH_UA_ARCH = process.arch === 'arm64' ? '"arm"' : '"x86"'
-// Full client-hint set. Sent on every secure request — like a Chrome that has
-// already answered a site's Accept-CH — so the high-entropy hints Google asks for
-// after the identifier page are present when the password step checks them.
-const CLIENT_HINTS: Record<string, string> = {
+// What a plain Chrome offers every site unasked: brand, mobile flag, platform.
+const BASE_HINTS: Record<string, string> = {
   'Sec-CH-UA': SEC_CH_UA,
   'Sec-CH-UA-Mobile': '?0',
-  'Sec-CH-UA-Platform': SEC_CH_UA_PLATFORM,
+  'Sec-CH-UA-Platform': SEC_CH_UA_PLATFORM
+}
+// The high-entropy set — exact OS version, CPU architecture, full browser
+// version. Chrome sends these only to a site that asked for them via Accept-CH,
+// so handing them to every site would give any tracker a sharper fingerprint of
+// the machine than the browser we are imitating ever would. They go to the
+// sign-in providers only, which is the reason they exist here at all.
+const FULL_HINTS: Record<string, string> = {
+  ...BASE_HINTS,
   'Sec-CH-UA-Platform-Version': SEC_CH_UA_PLATFORM_VERSION,
   'Sec-CH-UA-Arch': SEC_CH_UA_ARCH,
   'Sec-CH-UA-Bitness': '"64"',
@@ -84,57 +92,9 @@ function applyClientHints(ses: Electron.Session): void {
   ses.webRequest.onBeforeSendHeaders((details, cb) => {
     const h = details.requestHeaders
     // Only https origins, matching where Chrome itself attaches these hints.
-    if (/^https:/i.test(details.url)) Object.assign(h, CLIENT_HINTS)
+    if (/^https:/i.test(details.url))
+      Object.assign(h, isAuthHost(details.url) ? FULL_HINTS : BASE_HINTS)
     cb({ requestHeaders: h })
-  })
-}
-
-/** Add `data:` to a single CSP directive value's source list (idempotent). */
-function withDataSource(value: string): string {
-  if (/\bdata:/.test(value)) return value
-  // `'none'` must stand alone — replace it rather than appending.
-  if (/^'none'$/i.test(value.trim())) return 'data:'
-  return value.trim() + ' data:'
-}
-
-/**
- * While the retro display effect is on, the page's ordered-dither tile is a
- * `data:` image referenced by the injected filter. Strict sites (e.g. Gmail)
- * set `img-src` without `data:`, which would blank the tile and wash out the
- * effect. This relaxes ONLY `img-src` to also allow `data:` images, and ONLY
- * while the effect is active — nothing else about the site's CSP changes.
- */
-function relaxImgDataCsp(csp: string): string {
-  const dirs = csp.split(';').map((d) => d.trim()).filter(Boolean)
-  let hasImg = false
-  let defaultVal: string | null = null
-  for (let i = 0; i < dirs.length; i++) {
-    const m = /^([a-zA-Z-]+)\s*(.*)$/.exec(dirs[i])
-    if (!m) continue
-    const name = m[1].toLowerCase()
-    if (name === 'img-src') {
-      hasImg = true
-      dirs[i] = 'img-src ' + withDataSource(m[2])
-    } else if (name === 'default-src') {
-      defaultVal = m[2]
-    }
-  }
-  // No img-src but a default-src fallback governs images — add an explicit one.
-  if (!hasImg && defaultVal != null) dirs.push('img-src ' + withDataSource(defaultVal))
-  return dirs.join('; ')
-}
-
-function applyDisplayCsp(ses: Electron.Session, active: (url: string) => boolean): void {
-  ses.webRequest.onHeadersReceived((details, cb) => {
-    if (!active(details.url)) return cb({})
-    const headers = details.responseHeaders
-    if (!headers) return cb({})
-    for (const key of Object.keys(headers)) {
-      if (key.toLowerCase() !== 'content-security-policy') continue
-      const vals = headers[key]
-      headers[key] = (Array.isArray(vals) ? vals : [vals]).map(relaxImgDataCsp)
-    }
-    cb({ responseHeaders: headers })
   })
 }
 
@@ -316,7 +276,7 @@ function loadAppIcon(themeId?: string): Electron.NativeImage | null {
   // Try several roots: in dev getAppPath() may resolve to the project root OR to
   // the out/ build dir, so also probe relative to this module (out/main).
   const bases = app.isPackaged
-    ? [join(process.resourcesPath, 'app-icons')]
+    ? [join(process.resourcesPath, 'app-icons'), join(process.resourcesPath, 'resources/app-icons')]
     : [
         join(app.getAppPath(), 'resources/app-icons'),
         join(__dirname, '../../resources/app-icons')
@@ -610,7 +570,9 @@ app.whenReady().then(() => {
   registerAppProtocol()
   applyClientHints(session.defaultSession)
   applyPermissionHandlers(session.defaultSession)
-  applyDisplayCsp(session.defaultSession, (url) => {
+  // Response headers run through the single listener adblock.ts owns, so the
+  // ad blocker can no longer take this slot away from us (see setHeaderRewrite).
+  setHeaderRewrite((url, headers) => {
     // Relax CSP when THIS request's origin has an effective reduced-colour mode —
     // including a per-site override even if the global default is off.
     let origin = ''
@@ -619,7 +581,15 @@ app.whenReady().then(() => {
     } catch {
       /* non-URL request — treat as global */
     }
-    return (shell?.getPageDisplay(origin).depth ?? 'off') !== 'off'
+    if ((shell?.getPageDisplay(origin).depth ?? 'off') === 'off') return false
+    let touched = false
+    for (const key of Object.keys(headers)) {
+      if (key.toLowerCase() !== 'content-security-policy') continue
+      const vals = headers[key]
+      headers[key] = (Array.isArray(vals) ? vals : [vals]).map(relaxImgDataCsp)
+      touched = true
+    }
+    return touched
   })
   applyAppIcon()
   buildAppMenu()

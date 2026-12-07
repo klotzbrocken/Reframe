@@ -1,0 +1,23 @@
+@import url("../_shared/desktop-controls.css");
+
+.ow-btn[data-action="back"] .ow-btn__icon { background-image: url("assets/back.svg"); }
+.ow-btn[data-action="forward"] .ow-btn__icon { background-image: url("assets/forward.svg"); }
+.ow-btn[data-action="refresh"] .ow-btn__icon { background-image: url("assets/refresh.svg"); }
+.ow-btn[data-action="stop"] .ow-btn__icon { background-image: url("assets/stop.svg"); }
+.ow-btn[data-action="home"] .ow-btn__icon { background-image: url("assets/home.svg"); }
+.ow-winbtn[data-control="minimize"] { background-image: url("assets/minimize.svg"); }
+.ow-winbtn[data-control="maximize"] { background-image: url("assets/maximize.svg"); }
+.ow-winbtn[data-control="restore"] { background-image: url("assets/restore.svg"); }
+.ow-winbtn[data-control="close"] { background-image: url("assets/close.svg"); }
+.ow-titlebar__icon, .ow-throbber { background-image: url("assets/emblem.svg"); }
+
+.ow-titlebar { background: linear-gradient(#3c77d1,#2257ab 65%,#3e70be); }
+.ow-menubar { background: #eef0f3; }
+.ow-tabstrip { height: 29px; background: linear-gradient(#b3bac3,#e5e7ea); padding-top: 3px; }
+.ow-tab { background: linear-gradient(#e9ecf0,#c6ccd2); }
+.ow-tab.is-active { border-bottom-color: #fbfcfd; background: linear-gradient(white,#eff1f4); }
+.ow-tab-new { align-self: center; border: 1px solid #9aa3ae; background: linear-gradient(white,#cbd0d5); }
+.ow-toolbar { background: linear-gradient(#fafbfc,#d6dade); }
+.ow-statusbar { background: linear-gradient(#f4f5f6,#d7dade); }
+.ow-address-label, .ow-toolbar .ow-throbber { display: none; }
+.ow-btn__icon { width: 20px; height: 20px; }

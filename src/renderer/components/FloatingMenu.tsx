@@ -12,9 +12,10 @@ import { useEffect, useRef, useState } from 'react'
 import { requestChromeTop } from '../shell/chromeTop'
 import { WAYBACK_MIN_YEAR as MIN_YEAR, WAYBACK_MAX_YEAR as MAX_YEAR } from '../shell/wayback'
 import type { WaybackTimeline } from '../../shared/types'
-import { MAC_THEMES } from '../theme/types'
+import { groupForTheme, themeGroups, THEME_GROUPS, type ThemeGroup } from '../theme/types'
 
 interface ThemeItem {
+  group?: ThemeGroup
   id: string
   name: string
   /** e.g. "1999 · Win 98" — abbreviate "Windows" → "Win". Optional. */
@@ -115,12 +116,11 @@ export function FloatingMenu({
   const [themeOpen, setThemeOpen] = useState(false)
   // Windows / Mac tab in the theme list — opens on the tab the active theme
   // is in, so the list is half as long and already shows the relevant half.
-  const [themeTab, setThemeTab] = useState<'win' | 'mac'>(
-    MAC_THEMES.has(themeId) ? 'mac' : 'win'
-  )
+  const currentGroup = groupForTheme(themes.find((t) => t.id === themeId))
+  const [themeTab, setThemeTab] = useState<ThemeGroup>(currentGroup)
   useEffect(() => {
-    setThemeTab(MAC_THEMES.has(themeId) ? 'mac' : 'win')
-  }, [themeId])
+    setThemeTab(currentGroup)
+  }, [themeId, currentGroup])
   const [year, setYear] = useState(oldWeb ? waybackYear || 2001 : TODAY_STOP)
   const [month, setMonth] = useState(waybackMonth || 6)
   const ref = useRef<HTMLDivElement>(null)
@@ -383,7 +383,7 @@ export function FloatingMenu({
               {/* The tabs sit ABOVE the dropdown and decide what it contains,
                   so neither the trigger nor the list grows with the catalogue. */}
               <div className="ow-fab__ddtabs" role="tablist">
-                {(['win', 'mac'] as const).map((plat) => (
+                {themeGroups.map((plat) => (
                   <button
                     key={plat}
                     type="button"
@@ -398,7 +398,7 @@ export function FloatingMenu({
                     }}
                   >
                     <span className="ow-fab__ddtabicon" aria-hidden />
-                    {plat === 'win' ? 'Windows' : 'Mac & misc'}
+                    {THEME_GROUPS[plat]}
                   </button>
                 ))}
               </div>
@@ -423,7 +423,7 @@ export function FloatingMenu({
               {themeOpen && (
                 <div className="ow-fab__ddlist" role="listbox">
                   {themes
-                    .filter((t) => MAC_THEMES.has(t.id) === (themeTab === 'mac'))
+                    .filter((t) => groupForTheme(t) === themeTab)
                     .map((t) => {
                       const active = t.id === themeId
                       return (

@@ -3,7 +3,10 @@
 // in terms of these types, never in terms of Electron APIs. Swapping the engine
 // for a Chromium fork later means re-implementing the main side only.
 
+export type CrtMode = boolean | 'static'
+
 export interface TabState {
+  sleeping?: boolean
   id: number
   url: string
   title: string
@@ -88,6 +91,7 @@ export interface WaybackTimeline {
 
 export interface OldwebAPI {
   createTab(url?: string): Promise<number>
+  showTabMenu(id: number): Promise<void>
   closeTab(id: number): Promise<void>
   activateTab(id: number): Promise<void>
   navigate(id: number, input: string): Promise<void>
@@ -141,7 +145,7 @@ export interface OldwebAPI {
    *  `scrollbar`: sys7 | sys7mono | aqua10 | xp; '' = browser default). */
   setScrollbar(style: string): Promise<void>
   /** Toggle the CRT screen effect (scanlines/vignette) over page content. */
-  setCrt(on: boolean): Promise<void>
+  setCrt(mode: CrtMode): Promise<void>
   /** Toggle the translucent Aero-glass window backdrop (macOS vibrancy / Windows
    *  acrylic) — used by the "Windows Vista" title-bar style. */
   setGlass(on: boolean): Promise<void>

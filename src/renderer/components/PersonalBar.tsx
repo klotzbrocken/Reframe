@@ -1,4 +1,5 @@
 import { useEffect, useState, type DragEvent } from 'react'
+import { requestChromeTop } from '../shell/chromeTop'
 
 export interface PersonalBarItem {
   label: string
@@ -37,8 +38,7 @@ export function PersonalBar({
   onDropIntoFolder,
   onNewFolder,
   onEdit,
-  onRemove,
-  onMenuToggle
+  onRemove
 }: {
   items: PersonalBarItem[]
   onItem?: (url: string) => void
@@ -47,8 +47,6 @@ export function PersonalBar({
   onNewFolder?: () => void
   onEdit?: (item: { id: string; label: string; url?: string; folder?: boolean }) => void
   onRemove?: (id: string) => void
-  /** Notifies the host when a right-click menu / folder is open (to float chrome). */
-  onMenuToggle?: (open: boolean) => void
 }) {
   const [menu, setMenu] = useState<{
     id: string
@@ -67,7 +65,11 @@ export function PersonalBar({
   const [dropFolder, setDropFolder] = useState<string | null>(null)
 
   const anyOpen = menu !== null || barMenu !== null || openFolder !== null
-  useEffect(() => onMenuToggle?.(anyOpen), [anyOpen, onMenuToggle])
+  useEffect(() => requestChromeTop('personalbar', anyOpen), [anyOpen])
+  // Release on unmount too: a drop-down open when the band disappears (theme
+  // switch, Settings) would otherwise leave the chrome floating above the page
+  // for good, with the page unclickable behind it.
+  useEffect(() => () => requestChromeTop('personalbar', false), [])
 
   // Always clear the drag highlight when any drag ends (dragend fires on the
   // drag source and bubbles to window even when a drop stops propagation), so

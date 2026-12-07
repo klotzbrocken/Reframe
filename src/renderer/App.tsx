@@ -13,6 +13,8 @@ import { fetchThenAndNow } from './shell/thenAndNow'
 import { BookmarkEditDialog, type BookmarkDraft } from './components/BookmarkEditDialog'
 import { Panel, type PanelEntry } from './components/Panel'
 import { PersonalBar, type PersonalBarItem } from './components/PersonalBar'
+import { BrowserToolbar } from './components/BrowserToolbar'
+import { toolbarsFor } from './shell/browserToolbars'
 import { SearchBox } from './components/SearchBox'
 import { HotListPanel, type HotListEntry } from './components/HotListPanel'
 import { ExplorerBar, type ExplorerSection } from './components/ExplorerBar'
@@ -35,7 +37,7 @@ import { useShell } from './shell/useShell'
 import { stripWaybackDisplay, unwrapWayback, waybackDisplay, wrapWayback } from './shell/wayback'
 import type { NativeMenuItem, WaybackTimeline } from '../shared/types'
 import { themeEngine, safeThemeId } from './theme/loader'
-import { MAC_THEMES, ownChrome } from './theme/types'
+import { groupForTheme, themeGroups, THEME_GROUPS, MAC_THEMES, ownChrome } from './theme/types'
 import {
   DEFAULT_LABELS,
   DEFAULT_MENUS,
@@ -143,7 +145,22 @@ export function App() {
   })
   const [manifest, setManifest] = useState<ThemeManifest | null>(null)
 
-  const { state, actions, oldWeb } = useShell(() => playUi('click'))
+  // Opera 9.2 Speed Dial: typing a bare digit opens that slot. A slot the user
+  // has never touched falls back to the sample set that ships with the theme —
+  // fetched, not imported, because it lives in public/ and the Speed Dial page
+  // reads the very same file.
+  const [operaDialDefaults, setOperaDialDefaults] = useState<{ url?: string }[]>([])
+  useEffect(() => {
+    if (manifest?.id !== 'opera92' || operaDialDefaults.length) return
+    void fetch('/themes/opera92/defaults.json')
+      .then((r) => r.json())
+      .then((rows) => setOperaDialDefaults(Array.isArray(rows) ? rows : []))
+      .catch(() => {
+        /* no samples — every untouched slot just stays empty */
+      })
+  }, [manifest?.id, operaDialDefaults.length])
+
+  const { state, actions, oldWeb } = useShell(() => playUi('click'), manifest?.layout?.newTabPage === true ? manifest.id : undefined)
 
   // Wake the Web Audio context on the first user gesture, so UI sounds that fire
   // from async events (the click on navigation) aren't muted by the autoplay
@@ -179,6 +196,19 @@ export function App() {
     if (!input.trim()) {
       if (oldWeb) goToday()
       return
+    }
+    if (manifest?.id === 'opera92' && /^[1-9]$/.test(input.trim())) {
+      const index = Number(input.trim()) - 1
+      try {
+        const stored = localStorage.getItem('reframe.opera92.dial.' + index)
+        const entry = stored === null ? operaDialDefaults[index] : JSON.parse(stored)
+        if (typeof entry?.url === 'string' && /^https?:\/\//i.test(entry.url)) {
+          gatedNavigate(entry.url)
+          return
+        }
+      } catch {
+        // An unavailable or damaged dial slot falls through to normal navigation.
+      }
     }
     // AOL multi-window: with the active window minimised, entering an address
     // opens a NEW window (tab) instead of navigating the minimised one — so
@@ -347,7 +377,6 @@ export function App() {
     url?: string
     folder?: boolean
   } | null>(null)
-  const [barMenuOpen, setBarMenuOpen] = useState(false)
   // Bookmarks-bar visibility, toggled by the Camino toolbar bookmark button.
   const [showBar, setShowBar] = useState(true)
   // Toolbar collapse (Camino's Aqua "hide toolbar" pill, top-right of the titlebar).
@@ -446,11 +475,10 @@ export function App() {
         dialogOpen ||
         whatsNewOpen ||
         editBookmark !== null ||
-        barMenuOpen ||
         urlDialogOpen ||
         securityOpen
     )
-  }, [panel, dialogOpen, whatsNewOpen, editBookmark, barMenuOpen, urlDialogOpen, securityOpen])
+  }, [panel, dialogOpen, whatsNewOpen, editBookmark, urlDialogOpen, securityOpen])
 
   const openPanel = (kind: 'bookmarks' | 'history', selector: string): void => {
     const r = document.querySelector(selector)?.getBoundingClientRect()
@@ -610,8 +638,10 @@ export function App() {
       typo = year && year <= 2000 ? 'full' : 'light'
     }
     window.oldweb.setPageDisplay(depth, settings.pageDither ?? true, typo)
+  }, [settings.colorDepth, settings.pageDither, settings.classicType, manifest?.oldWebDate])
+  useEffect(() => {
     window.oldweb.setDisplayBySite(settings.displayBySite ?? {})
-  }, [settings.colorDepth, settings.pageDither, settings.classicType, settings.displayBySite, manifest])
+  }, [settings.displayBySite])
   useEffect(() => {
     actions.setOldWebDate(waybackDate)
   }, [waybackDate, actions])
@@ -694,7 +724,7 @@ export function App() {
 
   const labels = { ...DEFAULT_LABELS, ...(manifest?.labels ?? {}) }
   const layout = manifest?.layout ?? {}
-  const hasSidePanel = layout.sidePanel === 'hotlist'
+  const hasSidePanel = layout.sidePanel === 'hotlist' || layout.sidePanel === 'navigator'
   const hasExplorer = layout.sidePanel === 'explorer'
   const activeTab = state.tabs.find((t) => t.id === state.activeId) ?? null
   const loading = activeTab?.isLoading ?? false
@@ -714,8 +744,9 @@ export function App() {
     let i = 0
     setLoadMsg(phases[0])
     const id = window.setInterval(() => {
-      i = i + 1 < phases.length ? i + 1 : phases.length - 1 // hold on the last phase
+      i++
       setLoadMsg(phases[i])
+      if (i === phases.length - 1) window.clearInterval(id)
     }, 900)
     return () => window.clearInterval(id)
   }, [loading])
@@ -1376,7 +1407,9 @@ export function App() {
     quotes: { label: labels.quotes, onClick: () => {}, disabled: true },
     perks: { label: labels.perks, onClick: () => {}, disabled: true }
   }
-  const toolbarItems = manifest?.toolbar ?? DEFAULT_TOOLBAR
+  const toolbarItems = (manifest?.toolbar ?? DEFAULT_TOOLBAR).map((item) =>
+    layout.tabsPosition === 'caption' && loading && item === 'refresh' ? 'stop' : item
+  )
   const menus = manifest?.menus ?? DEFAULT_MENUS
 
   // Menu dropdown contents. The Help menu hosts the Oldweb controls (theme
@@ -1680,6 +1713,22 @@ export function App() {
           ]
       }
     }
+    if (layout.ownCaption) {
+      switch (name) {
+        case 'Bookmarks':
+          return [{ type: 'item', label: 'Add Bookmark', onSelect: addBookmark },
+            ...bookmarks.map((b): MenuItem => ({ type: 'item', label: b.title || b.url, onSelect: () => gatedNavigate(b.url) }))]
+        case 'Settings':
+        case 'Tools':
+          return [{ type: 'item', label: 'Preferences…', onSelect: () => setDialogOpen(true) }]
+        case 'Window':
+          return [{ type: 'item', label: 'New Tab', onSelect: actions.newTab },
+            ...state.tabs.map((t): MenuItem => ({ type: 'item', label: t.title || t.url, checked: t.id === state.activeId, onSelect: () => actions.activate(t.id) }))]
+        case 'Location':
+          return [{ type: 'item', label: 'Open Location…', onSelect: () => setUrlDialogOpen(true) },
+            { type: 'item', label: 'Print…', onSelect: actions.print }]
+      }
+    }
     switch (name) {
       case 'File':
         return [
@@ -1741,17 +1790,12 @@ export function App() {
           // One submenu per platform, same split and the same wording as the
           // theme picker in the flyout and in Settings — 25 themes in one flat
           // list was longer than the screen in the native menu bar.
-          ...(
-            [
-              ['Windows', false],
-              ['Mac & misc', true]
-            ] as const
-          ).map(
-            ([group, isMac]): MenuItem => ({
+          ...themeGroups.map(
+            (group): MenuItem => ({
               type: 'submenu',
-              label: group,
+              label: THEME_GROUPS[group],
               items: themes
-                .filter((t) => MAC_THEMES.has(t.id) === isMac)
+                .filter((t) => groupForTheme(t) === group)
                 .map(
                   (t): MenuItem => ({
                     type: 'item',
@@ -1984,7 +2028,15 @@ export function App() {
           />
         </div>
       </div>
-      <div className="ow-content__frame" ref={contentRef} />
+      <div className="ow-content__frame" ref={contentRef}>
+        {activeTab?.sleeping && (
+          <div className="ow-sleeping-page">
+            <strong>Tab sleeping</strong>
+            <span>{activeTab.title}</span>
+            <button onClick={() => actions.activate(activeTab.id)}>Wake tab</button>
+          </div>
+        )}
+      </div>
       <span
         className="ow-content__resize"
         aria-hidden
@@ -2088,7 +2140,8 @@ export function App() {
   }
   const addressBarEl = (
     <AddressBar
-      url={waybackDisplay(activeTab?.url ?? '', waybackDate.slice(0, 4))}
+      url={layout.newTabPage && activeTab?.url === new URL('/themes/' + manifest?.id + '/newtab.html', window.location.href).href
+        ? '' : waybackDisplay(activeTab?.url ?? '', waybackDate.slice(0, 4))}
       label={labels.address}
       goLabel={labels.go}
       history={addrHistory}
@@ -2203,7 +2256,7 @@ export function App() {
       data-fab-mark={settings.hideFabMark ? 'hidden' : undefined}
       data-manual-drag={navigator.userAgent.includes('Macintosh') ? '' : undefined}
       data-theme={themeId}
-      data-own-chrome={ownChrome(themeId) ? '' : undefined}
+      data-own-chrome={ownChrome(themeId) || layout.ownCaption === true ? '' : undefined}
       data-loading={loading ? '' : undefined}
       data-toolbar-collapsed={toolbarHidden ? '' : undefined}
       data-menu-size={settings.menuFontSize || 'normal'}
@@ -2211,7 +2264,7 @@ export function App() {
     >
       {/* CRT scanline/vignette overlay for the chrome UI (the page view draws its
           own matching overlay via the page preload). Click-through. */}
-      {settings.crt && <div className="ow-crt" aria-hidden />}
+      {settings.crt && <div className="ow-crt" data-static={settings.crt === 'static' || undefined} aria-hidden />}
       <TitleBar
         title={titleText}
         maximized={state.maximized}
@@ -2221,7 +2274,7 @@ export function App() {
             : window.oldweb.quitApp()
         }
         rightExtra={
-          themeId === 'camino' ? (
+          layout.tabsPosition === 'caption' ? tabStrip : themeId === 'camino' ? (
             <button
               type="button"
               className="ow-titlebar-pill"
@@ -2237,6 +2290,8 @@ export function App() {
       {layout.showMenuBar !== false && !nativeMenus && (
         <MenuBar model={menuModel} right={<Throbber active={loading} />} />
       )}
+
+      {layout.tabsPosition === 'aboveNavigation' && tabStrip}
 
       <div className={'ow-toolbar' + (unified ? ' ow-toolbar--unified' : '')}>
         {toolbarItems.map((item, i) => {
@@ -2292,6 +2347,13 @@ export function App() {
 
       {!unified && !addressAtBottom && addressBarEl}
 
+      {/* Third-party add-on toolbars (Yahoo!, eBay). Opted into in Settings and
+          only on the themes whose browser could historically run them — they
+          stack under the address bar, above the Links bar, as they did then. */}
+      {toolbarsFor(themeId, settings.toolbars).map((t) => (
+        <BrowserToolbar key={t.id} def={t} onNavigate={actions.navigate} />
+      ))}
+
       {layout.showBookmarkBar && showBar && (
         <PersonalBar
           items={barItems}
@@ -2301,7 +2363,6 @@ export function App() {
           onNewFolder={addBarFolder}
           onEdit={(item) => setEditBookmark(item)}
           onRemove={removeBarBookmark}
-          onMenuToggle={setBarMenuOpen}
         />
       )}
 
@@ -2314,11 +2375,22 @@ export function App() {
           the engine's insets — so the page view follows along by itself. */}
       {hasSidePanel && hotlistOpen ? (
         <div className="ow-content-row">
-          <HotListPanel
+          {layout.sidePanel === 'navigator' ? (
+            <nav className="ow-kde-navigator" aria-label="Navigation panel">
+              <header>Navigation Panel <button onClick={() => setHotlistOpen(false)} aria-label="Close navigation panel">×</button></header>
+              {[{ name: 'Bookmarks', entries: bookmarks }, { name: 'History', entries: history }].map(({ name, entries }) => (
+                <details key={name} open>
+                  <summary>{name}</summary>
+                  {entries.length === 0 && <small>Empty</small>}
+                  {entries.map((entry) => <button key={entry.url} title={entry.url} onClick={() => gatedNavigate(entry.url)}>{entry.title || entry.url}</button>)}
+                </details>
+              ))}
+            </nav>
+          ) : <HotListPanel
             entries={hotlistEntries}
             onNavigate={actions.navigate}
             onClose={() => setHotlistOpen(false)}
-          />
+          />}
           {contentEl}
         </div>
       ) : hasExplorer ? (
@@ -2434,7 +2506,7 @@ export function App() {
       )}
 
       <FloatingMenu
-        themes={themes.map((t) => ({ id: t.id, name: t.name, era: t.era.replace(/Windows/g, 'Win') }))}
+        themes={themes.map((t) => ({ ...t, era: t.era.replace(/Windows/g, 'Win') }))}
         themeId={themeId}
         onTheme={switchTheme}
         oldWeb={oldWeb}

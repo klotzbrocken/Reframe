@@ -1,0 +1,60 @@
+{
+  "id": "opera92",
+  "name": "Opera 9.2",
+  "era": "2007 · Windows XP",
+  "oldWebDate": "200704",
+  "homeUrl": "https://www.opera.com",
+  "toolbar": [
+    "back",
+    "forward",
+    "refresh",
+    "stop",
+    "home"
+  ],
+  "menus": [
+    "File",
+    "Edit",
+    "View",
+    "Go",
+    "Bookmarks",
+    "Tools",
+    "Window",
+    "Help"
+  ],
+  "layout": {
+    "tabsPosition": "aboveNavigation",
+    "showTabs": true,
+    "showMenuBar": true,
+    "showStatusBar": true,
+    "unifiedToolbar": true,
+    "newTabPage": true,
+    "ownCaption": true,
+    "showFavicon": true
+  },
+  "labels": {
+    "address": "",
+    "reload": "Reload",
+    "favadd": "Bookmark this page",
+    "preferences": "Customize Reframe",
+    "hotlist": "Navigation Panel"
+  },
+  "throbber": {
+    "kind": "css",
+    "label": "Loading"
+  },
+  "vars": {
+    "--ow-face": "#e3e5e8",
+    "--ow-text": "#18212c",
+    "--ow-highlight": "#a31824",
+    "--ow-field": "#ffffff",
+    "--ow-face-dark": "#747c85",
+    "--ow-face-light": "#ffffff",
+    "--ow-face-darker": "#37414a",
+    "--ow-titlebar": "#a31824",
+    "--ow-font": "Tahoma, Arial, sans-serif",
+    "--skin-edge": "#747c85",
+    "--skin-accent": "#a31824"
+  },
+  "scrollbar": "xp",
+  "group": "win"
+}

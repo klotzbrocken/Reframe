@@ -1,0 +1,33 @@
+@import url("../_shared/desktop-controls.css");
+
+.ow-btn[data-action="back"] .ow-btn__icon { background-image: url("assets/back.svg"); }
+.ow-btn[data-action="forward"] .ow-btn__icon { background-image: url("assets/forward.svg"); }
+.ow-btn[data-action="home"] .ow-btn__icon { background-image: url("assets/home.svg"); }
+.ow-btn[data-action="refresh"] .ow-btn__icon { background-image: url("assets/refresh.svg"); }
+.ow-btn[data-action="stop"] .ow-btn__icon { background-image: url("assets/stop.svg"); }
+.ow-btn[data-action="print"] .ow-btn__icon { background-image: url("assets/print.svg"); }
+.ow-btn[data-action="hotlist"] .ow-btn__icon { background-image: url("assets/hotlist.svg"); }
+.ow-winbtn[data-control="minimize"] { background-image: url("assets/minimize.svg"); }
+.ow-winbtn[data-control="maximize"] { background-image: url("assets/maximize.svg"); }
+.ow-winbtn[data-control="restore"] { background-image: url("assets/restore.svg"); }
+.ow-winbtn[data-control="close"] { background-image: url("assets/close.svg"); }
+.ow-titlebar__icon, .ow-throbber { background-image: url("assets/emblem.svg"); }
+
+.ow-titlebar { height: 23px; background: linear-gradient(90deg,#183d6e,#4e7fad 70%,#89a5bb); }
+.ow-winbtn { background-color: #41658b; border-color: #9aacc3 #293f59 #293f59 #9aacc3; }
+.ow-menubar, .ow-toolbar, .ow-addressbar { box-shadow: inset 0 1px #fff; }
+.ow-toolbar { gap: 4px; }
+.ow-addressbar { min-height: 29px; }
+.ow-address-input { border: 2px inset #e2dfda; }
+.ow-statusbar { border: 2px groove #eee; }
+.ow-kde-navigator { width: clamp(110px,21vw,220px); flex: none; background: #fff; border: 3px ridge #dfdcd6; overflow: auto; }
+.ow-kde-navigator header { display: flex; align-items: center; justify-content: space-between; background: #d6d3ce; border-bottom: 1px solid #888; padding: 2px 5px; font-weight: bold; }
+.ow-kde-navigator header button { font: inherit; }
+.ow-kde-navigator details { padding: 4px 6px; }
+.ow-kde-navigator summary { cursor: pointer; font-weight: bold; }
+.ow-kde-navigator details button, .ow-kde-navigator small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 2px 3px 21px; border: 0; background: transparent; font: inherit; }
+.ow-kde-navigator details button:hover { color: #fff; background: #285895; }
+.ow-kde-navigator summary { list-style-position: inside; }
+.ow-kde-navigator details button { background: url("assets/document.svg") 5px center / 12px no-repeat; }
+.ow-kde-navigator details button:hover { background-color: #285895; }
+.ow-kde-navigator summary { padding-left: 20px; background: url("assets/folder.svg") 2px center / 15px no-repeat; }

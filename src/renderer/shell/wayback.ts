@@ -10,11 +10,6 @@ const WB_RE = /^https?:\/\/web\.archive\.org\/web\/(\d+)(?:[a-z]{2}_)?\/(.*)$/i
 export const WAYBACK_MIN_YEAR = 1996
 export const WAYBACK_MAX_YEAR = 2020
 
-/** True if the URL is a Wayback Machine snapshot URL. */
-export function isWayback(url: string): boolean {
-  return WB_RE.test(url)
-}
-
 /** Strip the wayback wrapper, returning the original target URL (idempotent). */
 export function unwrapWayback(url: string): string {
   const m = url.match(WB_RE)

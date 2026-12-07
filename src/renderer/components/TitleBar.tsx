@@ -44,7 +44,7 @@ export function TitleBar({ title, maximized, onClose, rightExtra }: Props) {
   // stay clickable.
   const beginDrag = (e: React.MouseEvent): void => {
     if (e.button !== 0) return
-    if ((e.target as HTMLElement).closest('button, input, select, a')) return
+    if ((e.target as HTMLElement).closest('button, input, select, a, .ow-tabstrip')) return
     dragging.current = true
     void window.oldweb.startWindowDrag()
   }

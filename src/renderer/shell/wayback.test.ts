@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-  isWayback,
   unwrapWayback,
   wrapWayback,
   waybackDisplay,
@@ -10,11 +9,6 @@ import {
 const SNAP = 'https://web.archive.org/web/20030603203611if_/http://www.amazon.com/'
 
 describe('wayback helpers', () => {
-  it('detects wayback URLs', () => {
-    expect(isWayback(SNAP)).toBe(true)
-    expect(isWayback('https://www.amazon.com')).toBe(false)
-  })
-
   it('unwraps to the original target (and is idempotent)', () => {
     expect(unwrapWayback(SNAP)).toBe('http://www.amazon.com/')
     expect(unwrapWayback('https://plain.example')).toBe('https://plain.example')

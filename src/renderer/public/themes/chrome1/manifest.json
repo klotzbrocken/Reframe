@@ -1,0 +1,52 @@
+{
+  "id": "chrome1",
+  "name": "Google Chrome 1.0",
+  "era": "2008 · Windows XP",
+  "oldWebDate": "20081211",
+  "homeUrl": "https://www.google.com",
+  "toolbar": [
+    "back",
+    "forward",
+    "refresh",
+    "favadd",
+    "preferences"
+  ],
+  "menus": [],
+  "layout": {
+    "tabsPosition": "caption",
+    "showMenuBar": false,
+    "showStatusBar": false,
+    "showTabs": true,
+    "unifiedToolbar": true,
+    "showBookmarkBar": true,
+    "newTabPage": true,
+    "ownCaption": true,
+    "showFavicon": true
+  },
+  "labels": {
+    "address": "",
+    "reload": "Reload",
+    "favadd": "Bookmark this page",
+    "preferences": "Customize Reframe",
+    "hotlist": "Navigation Panel"
+  },
+  "throbber": {
+    "kind": "css",
+    "label": "Loading"
+  },
+  "vars": {
+    "--ow-face": "#b3cced",
+    "--ow-text": "#18212c",
+    "--ow-highlight": "#2864a6",
+    "--ow-field": "#ffffff",
+    "--ow-face-dark": "#436a99",
+    "--ow-face-light": "#ffffff",
+    "--ow-face-darker": "#37414a",
+    "--ow-titlebar": "#2864a6",
+    "--ow-font": "Tahoma, Arial, sans-serif",
+    "--skin-edge": "#436a99",
+    "--skin-accent": "#2864a6"
+  },
+  "scrollbar": "xp",
+  "group": "win"
+}

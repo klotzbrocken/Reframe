@@ -1,0 +1,27 @@
+@import url("../_shared/desktop-controls.css");
+
+.ow-btn[data-action="back"] .ow-btn__icon { background-image: url("assets/back.svg"); }
+.ow-btn[data-action="forward"] .ow-btn__icon { background-image: url("assets/forward.svg"); }
+.ow-btn[data-action="refresh"] .ow-btn__icon { background-image: url("assets/refresh.svg"); }
+.ow-btn[data-action="favadd"] .ow-btn__icon { background-image: url("assets/favadd.svg"); }
+.ow-btn[data-action="preferences"] .ow-btn__icon { background-image: url("assets/preferences.svg"); }
+.ow-winbtn[data-control="minimize"] { background-image: url("assets/minimize.svg"); }
+.ow-winbtn[data-control="maximize"] { background-image: url("assets/maximize.svg"); }
+.ow-winbtn[data-control="restore"] { background-image: url("assets/restore.svg"); }
+.ow-winbtn[data-control="close"] { background-image: url("assets/close.svg"); }
+.ow-titlebar__icon, .ow-throbber { background-image: url("assets/emblem.svg"); }
+
+.ow-titlebar { height: 34px; align-items: flex-start; padding: 0 3px 0 5px; background: linear-gradient(#77a2d9, #a5c4eb); }
+.ow-titlebar__icon, .ow-titlebar__text, .ow-searchbox, .ow-toolbar .ow-throbber, .ow-address-label { display: none; }
+.ow-titlebar__controls { margin-left: auto; }
+.ow-titlebar .ow-tabstrip { align-self: flex-end; max-width: calc(100% - 102px); min-width: 0; padding: 0; background: none; border: 0; app-region: no-drag; }
+.ow-titlebar .ow-tab { flex: 0 1 172px; min-width: 82px; height: 27px; padding-inline: 12px; color: #203854; background: #b7cde9; border: 1px solid #7899bd; border-bottom: 0; border-radius: 13px 13px 0 0; }
+.ow-titlebar .ow-tab.is-active { background: linear-gradient(white,#f4f7fc); }
+.ow-tab-new { align-self: center; padding: 1px 6px; border: 1px solid #7d9bbd; border-radius: 5px; background: #b6cde9; }
+.ow-toolbar { min-height: 36px; border-color: #9eb4d1; background: linear-gradient(#f4f7fc,#d6e4f6); }
+.ow-address-input { height: 25px; border-radius: 4px; }
+.ow-btn[data-action="preferences"] { order: 2; }
+.ow-personalbar { background: #e7eff9; }
+.ow-btn[data-action="stop"] .ow-btn__icon { background-image: url("assets/stop.svg"); }
+/* Leave room for Reframe's theme picker even without a period status bar. */
+.ow-root { padding-bottom: 17px; }

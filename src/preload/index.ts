@@ -3,6 +3,7 @@ import type { ContentInsets, OldwebAPI, ShellEvent } from '../shared/types'
 
 const api: OldwebAPI = {
   createTab: (url) => ipcRenderer.invoke('shell:createTab', url),
+  showTabMenu: (id) => ipcRenderer.invoke('shell:showTabMenu', id),
   closeTab: (id) => ipcRenderer.invoke('shell:closeTab', id),
   activateTab: (id) => ipcRenderer.invoke('shell:activateTab', id),
   navigate: (id, input) => ipcRenderer.invoke('shell:navigate', id, input),

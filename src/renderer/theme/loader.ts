@@ -40,6 +40,7 @@ export class ThemeEngine {
         .filter((t): t is Record<string, unknown> => !!t && typeof t.id === 'string')
         .map((t) => ({
           id: t.id as string,
+          group: t.group === 'unix' || t.group === 'mac' || t.group === 'win' ? t.group : undefined,
           name: typeof t.name === 'string' ? t.name : (t.id as string),
           era: typeof t.era === 'string' ? (t.era as string) : ''
         }))

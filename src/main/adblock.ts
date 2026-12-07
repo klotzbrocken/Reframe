@@ -15,6 +15,49 @@ import { join } from 'path'
 import type { ElectronBlocker } from '@ghostery/adblocker-electron'
 
 let engine: Promise<ElectronBlocker> | null = null
+/** The blocker currently blocking on `hooked`, or null while blocking is off. */
+let active: ElectronBlocker | null = null
+/** Extra response-header work Reframe does on top of blocking. */
+let rewrite: HeaderRewrite | null = null
+/** The session our onHeadersReceived listener is installed on. */
+let hooked: Electron.Session | null = null
+
+/** Rewrites a response's headers in place; returns true if it changed any. */
+type HeaderRewrite = (url: string, headers: Record<string, string | string[]>) => boolean
+
+/**
+ * Reframe's single onHeadersReceived listener.
+ *
+ * Electron allows only ONE listener per event per session. The blocker installs
+ * its own on enable (replacing whatever was there) and calls
+ * `onHeadersReceived(null)` on disable, which clears every listener — so a
+ * second owner would be switched off by the first adblock toggle and never come
+ * back. Reframe therefore owns the slot and calls the blocker from inside it.
+ * Re-run after every enable/disable.
+ */
+function installHeaderHook(target: Electron.Session): void {
+  hooked = target
+  const blocker = active
+  target.webRequest.onHeadersReceived((details, cb) => {
+    const finish = (res: Electron.HeadersReceivedResponse): void => {
+      const headers = res.responseHeaders ?? details.responseHeaders
+      if (!rewrite || !headers || !rewrite(details.url, headers)) return cb(res)
+      cb({ ...res, responseHeaders: headers })
+    }
+    if (blocker) blocker.onHeadersReceived(details, finish)
+    else finish({})
+  })
+}
+
+/** Register the header rewriting Reframe does on top of blocking (the retro
+ *  display effect's CSP relax). Call once at startup. */
+export function setHeaderRewrite(
+  fn: HeaderRewrite,
+  target = electronSession.defaultSession
+): void {
+  rewrite = fn
+  installHeaderHook(target)
+}
 
 function getEngine(): Promise<ElectronBlocker> {
   engine ??= (async () => {
@@ -44,12 +87,19 @@ export async function applyAdblock(
         const blocker = await engine
         if (blocker.isBlockingEnabled(target)) blocker.disableBlockingInSession(target)
       }
+      active = null
       return
     }
     const blocker = await getEngine()
     if (!blocker.isBlockingEnabled(target)) blocker.enableBlockingInSession(target)
+    active = blocker
   } catch (err) {
     console.warn('[adblock] blocking unavailable — continuing without it:', err)
     engine = null // allow a later retry after a transient failure
+    active = null
+  } finally {
+    // Enabling takes the session's single onHeadersReceived slot and disabling
+    // clears it, so put ours back either way.
+    if (hooked === target) installHeaderHook(target)
   }
 }

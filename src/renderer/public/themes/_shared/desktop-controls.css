@@ -1,0 +1,46 @@
+/* Shared dimensions for the three desktop reconstructions. Each theme owns its palette and artwork. */
+.ow-root { font: 12px var(--ow-font); color: var(--ow-text); }
+.ow-menubar, .ow-toolbar, .ow-addressbar, .ow-personalbar, .ow-statusbar, .ow-tabstrip {
+  background: var(--ow-face); border-bottom: 1px solid var(--skin-edge);
+}
+.ow-titlebar { height: 25px; padding: 2px 4px; gap: 5px; background: var(--skin-accent); color: white; }
+.ow-titlebar__text { font-weight: bold; }
+.ow-titlebar__icon, .ow-throbber { width: 18px; height: 18px; background: center / contain no-repeat; }
+.ow-throbber.is-active { animation: retro-breathe 1s ease-in-out infinite alternate; }
+@keyframes retro-breathe { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .ow-throbber.is-active { animation: none; } }
+.ow-winbtn { width: 20px; height: 18px; border: 1px solid var(--skin-edge); background: #d3dded center / 14px no-repeat; }
+.ow-winbtn[data-control="close"] { background-color: #b74940; }
+.ow-winbtn:active { box-shadow: inset 1px 1px 2px #293951; }
+.ow-menu__label, .ow-menu__item { padding: 3px 7px; }
+.ow-menu__dropdown, .ow-address-list, .ow-pbar-dropdown, .ow-searchbox__menu {
+  background: #fff; color: #17212b; border: 1px solid var(--skin-edge); box-shadow: 2px 3px 5px #0004;
+}
+.ow-menu.is-open > .ow-menu__label, .ow-menu__item:hover:not(.is-disabled), .ow-address-item:hover {
+  background: var(--skin-accent); color: white;
+}
+.ow-menu__item.is-disabled { color: #777; }
+.ow-menu__sep { border-top: 1px solid #bbb; margin: 3px; }
+.ow-toolbar { min-height: 34px; padding: 2px 5px; gap: 2px; }
+.ow-btn { flex: none; justify-content: center; padding: 2px; width: 28px; height: 27px; background: transparent; border: 1px solid transparent; }
+.ow-btn:hover:enabled { background: #fff7; border-color: var(--skin-edge); }
+.ow-btn:active:enabled { box-shadow: inset 1px 1px 2px #46526080; }
+.ow-btn:disabled { filter: grayscale(1); }
+.ow-btn__icon { width: 22px; height: 22px; background: center / contain no-repeat; }
+.ow-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ow-toolbar-sep { height: 21px; border-left: 1px solid var(--skin-edge); border-right: 1px solid white; }
+.ow-toolbar--unified .ow-addressbar { flex: 1 1 0; min-width: 70px; padding: 0; background: none; border: 0; }
+.ow-address-input { width: 100%; height: 23px; padding: 1px 6px; border: 1px solid var(--skin-edge); background: white no-repeat 4px center; background-size: 15px; }
+.ow-address-input[style*="url"] { padding-left: 23px; }
+.ow-address-input:focus-visible, .ow-root button:focus-visible, .ow-tab:focus-visible { outline: 2px solid #185abc; outline-offset: -2px; }
+.ow-address-item { padding: 4px 8px; }
+.ow-go, .ow-zone, .ow-loc-links { display: none; }
+.ow-searchbox { display: flex; width: clamp(75px, 17vw, 190px); }
+.ow-searchbox__input { width: 0; flex: 1; background: white; }
+.ow-personalbar { min-height: 21px; }
+.ow-pbar-btn { background: transparent; border: 0; font: inherit; }
+.ow-statusbar { display: flex; align-items: center; min-height: 23px; padding: 2px 5px; }
+.ow-tab { flex: 0 1 175px; padding: 3px 7px; height: 24px; border: 1px solid var(--skin-edge); border-radius: 5px 5px 0 0; background: var(--ow-face); }
+.ow-tab.is-active { background: white; }
+.ow-tab__favicon { display: block; width: 14px; height: 14px; }
+.ow-tab-new, .ow-tab__close { background: transparent; border: 0; color: #374959; }

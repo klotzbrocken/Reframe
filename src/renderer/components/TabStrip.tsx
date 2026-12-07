@@ -33,13 +33,25 @@ export function TabStrip({
           key={t.id}
           className={'ow-tab' + (t.id === activeId ? ' is-active' : '')}
           onClick={() => onActivate(t.id)}
-          title={t.title}
+          onContextMenu={(event) => {
+            event.preventDefault()
+            void window.oldweb.showTabMenu(t.id)
+          }}
+          title={t.sleeping ? t.title + ' (sleeping)' : t.title}
         >
           <span className={'ow-tab__spinner' + (t.isLoading ? ' is-active' : '')} aria-hidden />
           {t.favicon && (
             <img className="ow-tab__favicon" src={t.favicon} alt="" aria-hidden draggable={false} />
           )}
-          <span className="ow-tab__title">{t.title || 'Loading…'}</span>
+          <button
+            type="button"
+            className="ow-tab__title"
+            aria-current={t.id === activeId ? 'page' : undefined}
+            onClick={(event) => {
+              event.stopPropagation()
+              onActivate(t.id)
+            }}
+          >{t.sleeping && '⏾ '}{t.title || 'Loading…'}</button>
           <button
             className="ow-tab__close"
             title="Close"

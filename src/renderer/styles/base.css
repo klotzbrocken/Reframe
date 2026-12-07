@@ -302,6 +302,12 @@ body,
 }
 
 .ow-tab__title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
   flex: 1 1 auto;
   white-space: nowrap;
   overflow: hidden;
@@ -2507,4 +2513,346 @@ body,
 .ow-cmpbtn:disabled {
   opacity: 0.3;
   cursor: default;
+}
+
+/* --- Third-party add-on toolbars (Yahoo!, eBay) -------------------------- *
+ * Rebuilt to the pixel off a period screenshot of IE on Windows 2000: each
+ * band is a rebar with a 1px #808080 separator and a 1px white highlight over
+ * a #d4d0c8 face, a gripper at the left, flat hot-tracking buttons, and
+ * black-outlined 3D buttons for Search / Sign in. These metrics are the look
+ * of the toolbars themselves, not of the host browser, so they are fixed
+ * rather than taken from the theme's vars — every browser that could run
+ * these add-ons drew them the same way. */
+.ow-xbar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0;
+  padding-top: 1px; /* clears the inset white highlight below */
+  min-height: 26px; /* 1px separator + 1px highlight + the 24px band face */
+  box-sizing: border-box;
+  overflow: hidden;
+  font: 11px Tahoma, Verdana, 'MS Sans Serif', sans-serif;
+  color: #000;
+  background: #d4d0c8;
+  border-top: 1px solid #808080;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.ow-xbar > * {
+  flex: 0 0 auto;
+}
+
+/* Rebar gripper: 1px white, 1px face, 1px shadow. */
+.ow-xbar-grip {
+  width: 1px;
+  align-self: stretch;
+  margin: 1px 4px 1px 3px;
+  border-left: 1px solid #fff;
+  border-right: 1px solid #808080;
+}
+
+.ow-xbar-logo {
+  height: 20px;
+  padding: 0;
+  margin: 0 10px 0 5px;
+  border: 0;
+  background-color: transparent;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  cursor: default;
+}
+
+.ow-xbar-item {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Flat toolbar button: no border until the pointer is over it. */
+.ow-xbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 4px;
+  font: inherit;
+  color: #000;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: default;
+}
+.ow-xbar-btn:hover,
+.ow-xbar-caret:hover {
+  border-color: #fff #808080 #808080 #fff;
+}
+.ow-xbar-btn:active,
+.ow-xbar-caret:active {
+  border-color: #808080 #fff #fff #808080;
+}
+/* Icon-only button (Yahoo's notepad): no caption, so no padding. */
+.ow-xbar-btn--icon {
+  padding: 0;
+}
+.ow-xbar-btn__icon {
+  width: 16px;
+  height: 16px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+/* Search / Sign in: a real 3D button, black outline, full band height. */
+.ow-xbar-caret + .ow-xbar-item > .ow-xbar-btn--raised,
+.ow-xbar-menu + .ow-xbar-item > .ow-xbar-btn--raised {
+  margin-left: 14px;
+}
+.ow-xbar-btn--raised {
+  height: 24px;
+  padding: 0 3px;
+  border: 1px solid #000;
+  background: #d4d0c8;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #404040,
+    inset -2px -2px 0 #808080;
+}
+.ow-xbar-btn--raised:hover {
+  border-color: #000;
+}
+.ow-xbar-btn--raised:active {
+  border-color: #000;
+  box-shadow:
+    inset 1px 1px 0 #404040,
+    inset 2px 2px 0 #808080;
+}
+
+.ow-xbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  margin-right: 3px;
+}
+/* Yahoo's Search button and its drop-down touch; the gaps after them sit on
+ * the quotes field instead. */
+.ow-xbar[data-toolbar='yahoo'] .ow-xbar-search {
+  margin-right: 0;
+}
+/* Classic 2px sunken field: #808080/#404040 in, #fff/#d4d0c8 out. */
+.ow-xbar-field {
+  box-sizing: border-box;
+  width: 102px;
+  height: 18px;
+  padding: 0 2px;
+  font: inherit;
+  color: #000;
+  background: #fff;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow:
+    inset 1px 1px 0 #404040,
+    inset -1px -1px 0 #d4d0c8;
+}
+.ow-xbar-field:focus {
+  outline: none;
+}
+/* Yahoo's second, narrow field: the stock-quote ticker box. */
+.ow-xbar-field--quotes {
+  width: 48px;
+  margin-left: 1px;
+  margin-right: 4px;
+}
+
+/* eBay's field is a combo box: one sunken frame holding a borderless input
+ * and, flush inside its right edge, a raised drop-down button. That is what
+ * makes that band 2px deeper than Yahoo's. */
+.ow-xbar[data-toolbar='ebay'] {
+  min-height: 28px;
+}
+.ow-xbar[data-toolbar='ebay'] .ow-xbar-search {
+  margin-left: 7px;
+}
+.ow-xbar-combo {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  width: 120px;
+  height: 21px;
+  background: #fff;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  box-shadow:
+    inset 1px 1px 0 #404040,
+    inset -1px -1px 0 #d4d0c8;
+}
+.ow-xbar-combo .ow-xbar-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  margin: 2px 0 2px 2px;
+  padding: 0 2px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.ow-xbar-caret {
+  position: relative;
+  width: 9px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: default;
+}
+/* Inside the combo frame it is a raised button, not a flat caret. */
+.ow-xbar-caret--combo {
+  flex: 0 0 16px;
+  width: 16px;
+  height: auto;
+  margin: 2px 2px 2px 0;
+  background: #d4d0c8;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  box-shadow:
+    inset 1px 1px 0 #d4d0c8,
+    inset -1px -1px 0 #808080;
+}
+.ow-xbar-caret--combo:hover {
+  border-color: #fff #404040 #404040 #fff;
+}
+/* Welded to the raised Search button: same height, shares its black edge. */
+.ow-xbar-caret--raised {
+  width: 15px;
+  height: 24px;
+  margin-left: -1px;
+  border: 1px solid #000;
+  background: #d4d0c8;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #404040,
+    inset -2px -2px 0 #808080;
+}
+.ow-xbar-caret--raised:hover {
+  border-color: #000;
+}
+.ow-xbar-caret--raised .ow-xbar-caret__mark {
+  border-top-color: #000;
+}
+
+.ow-xbar-caret__mark {
+  display: block;
+  margin: 0 auto;
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 3px solid #20214a;
+}
+.ow-xbar-caret--combo .ow-xbar-caret__mark {
+  border-top-color: #000;
+}
+
+/* The ">>" overflow chevron, pinned to the right end of the band. */
+.ow-xbar-more {
+  position: relative;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 4px;
+  font: inherit;
+  color: #000;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: default;
+}
+.ow-xbar-more:hover {
+  border-color: #fff #808080 #808080 #fff;
+}
+
+.ow-xbar-menu {
+  z-index: 2500;
+  min-width: 140px;
+  padding: 2px;
+  text-align: left;
+  background: #d4d0c8;
+  color: #000;
+  border: 1px solid;
+  border-color: #fff #404040 #404040 #fff;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #d4d0c8;
+  font: 11px Tahoma, Verdana, 'MS Sans Serif', sans-serif;
+}
+.ow-xbar-menu__item {
+  display: block;
+  width: 100%;
+  padding: 3px 18px;
+  font: inherit;
+  color: #000;
+  text-align: left;
+  white-space: nowrap;
+  background: transparent;
+  border: 0;
+  cursor: default;
+}
+.ow-xbar-menu__item:hover {
+  background: #000080;
+  color: #fff;
+}
+
+/* Each settings page fits the 480 × 360 minimum window. Keep Save and Close
+   in a consistent position as users move between sections. */
+.ow-dialog.ow-settings {
+  width: min(660px, calc(100vw - 16px));
+  max-width: none;
+  min-height: min(340px, calc(100vh - 12px));
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+.ow-settings-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 8px 10px 0;
+  border-bottom: 1px solid #999;
+}
+.ow-settings-nav button {
+  font: inherit;
+  color: #242424;
+  background: #e2e2e2;
+  padding: 4px 8px;
+  border: 1px solid #aaa;
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+}
+.ow-settings-nav button[aria-pressed=true] {
+  background: white;
+  box-shadow: inset 0 2px #285b9e;
+}
+.ow-settings .ow-dialog__body { flex: 1; }
+.ow-settings .ow-dialog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ow-settings .ow-field, .ow-settings select { min-width: 0; }
+.ow-settings .ow-field select, .ow-settings .ow-field input:not([type=checkbox]) { max-width: 100%; }
+@media (max-width: 550px), (max-height: 430px) {
+  .ow-settings-nav { padding: 4px 6px 0; }
+  .ow-settings-nav button { padding: 4px 6px; }
+  .ow-settings .ow-dialog__grid { gap: 5px 10px; }
+  .ow-settings .ow-field-row { gap: 8px; }
+  .ow-settings .ow-dialog__body { padding: 8px 10px; }
+  .ow-settings .ow-dialog__buttons { padding: 6px 10px; }
+}
+
+.ow-crt[data-static]::before { animation: none; opacity: .96; }
+.ow-sleeping-page {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 20px;
+  color: #29333d;
+  background: #edf0f3;
+  text-align: center;
+  overflow-wrap: anywhere;
 }

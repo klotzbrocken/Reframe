@@ -1,16 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * A GIF player that holds back its final frame until "connected".
  *
  * The dial-up "struggle" GIF ends on a triumphant last frame — we don't want to
- * spoil it while the modem is still negotiating. So we decode every frame up
- * front (WebCodecs `ImageDecoder`) and drive playback on a canvas ourselves:
- * while `connected` is false we loop every frame EXCEPT the last one; once
- * `connected` flips true we play through to the last frame and hold it there.
- *
- * Falls back to a plain looping <img> (via the parent) if ImageDecoder is
- * unavailable — here we simply render nothing in that case.
+ * spoil it while the modem is negotiating. Decode one frame when its turn
+ * arrives and release it as soon as the canvas owns the pixels.
  */
 export function DialGif({
   src,
@@ -23,6 +18,7 @@ export function DialGif({
   width: number
   height: number
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const connectedRef = useRef(connected)
   connectedRef.current = connected
@@ -31,68 +27,65 @@ export function DialGif({
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
-    const Decoder = (window as unknown as { ImageDecoder?: unknown }).ImageDecoder
-    if (!ctx || !Decoder) return
+    if (!ctx || typeof ImageDecoder === 'undefined') {
+      setFailedSrc(src)
+      return
+    }
 
-    let cancelled = false
-    let raf = 0
-    const frames: Array<{ img: CanvasImageSource & { close?: () => void }; dur: number }> = []
+    const controller = new AbortController()
+    let decoder: ImageDecoder | undefined
+    let timer: number | undefined
 
-    const run = async (): Promise<void> => {
-      try {
-        const buf = await (await fetch(src)).arrayBuffer()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const dec = new (Decoder as any)({ data: buf, type: 'image/gif' })
-        await dec.tracks.ready
-        const count: number = dec.tracks.selectedTrack.frameCount
-        for (let i = 0; i < count; i++) {
-          const { image } = await dec.decode({ frameIndex: i })
-          frames.push({ img: image, dur: (image.duration ?? 80000) / 1000 })
+    const play = async (): Promise<void> => {
+      const response = await fetch(src, { signal: controller.signal })
+      if (!response.ok) throw new Error('Modem animation unavailable')
+      const data = await response.arrayBuffer()
+      if (controller.signal.aborted) return
+      decoder = new ImageDecoder({ data, type: 'image/gif' })
+      await decoder.tracks.ready
+      const count = decoder.tracks.selectedTrack?.frameCount ?? 0
+      if (!count) throw new Error('Modem animation is empty')
+      const last = count - 1
+
+      const draw = async (index: number): Promise<void> => {
+        if (controller.signal.aborted || !decoder) return
+        const { image } = await decoder.decode({ frameIndex: index })
+        let duration = 80
+        try {
+          if (controller.signal.aborted) return
+          duration = Math.max(10, (image.duration ?? 80000) / 1000)
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+        } finally {
+          image.close()
         }
-        if (cancelled || frames.length === 0) {
-          frames.forEach((f) => f.img.close?.())
+        if (index === last) {
+          decoder.close()
+          decoder = undefined
           return
         }
-        const lastIndex = frames.length - 1
-        let i = 0
-        let last = 0
-        const draw = (): void => {
-          ctx.clearRect(0, 0, canvas.width, canvas.height)
-          ctx.drawImage(frames[i].img, 0, 0, canvas.width, canvas.height)
-        }
-        draw()
-        const tick = (now: number): void => {
-          if (cancelled) return
-          if (!last) last = now
-          if (now - last >= frames[i].dur) {
-            last = now
-            if (connectedRef.current) {
-              // Connected: advance toward the final frame and stop there.
-              if (i < lastIndex) {
-                i++
-                draw()
-              }
-            } else {
-              // Dialing: loop everything but the last frame (keep the suspense).
-              i = i + 1 >= lastIndex ? 0 : i + 1
-              draw()
-            }
-          }
-          raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-      } catch {
-        /* decode failed — leave the canvas blank; parent shows a fallback */
+        timer = window.setTimeout(() => {
+          const next = index + 1
+          void draw(next === last && !connectedRef.current ? 0 : next).catch(fallback)
+        }, duration)
       }
+      await draw(0)
     }
-    void run()
 
+    const fallback = (): void => {
+      decoder?.close()
+      decoder = undefined
+      if (!controller.signal.aborted) setFailedSrc(src)
+    }
+    void play().catch(fallback)
     return () => {
-      cancelled = true
-      cancelAnimationFrame(raf)
-      frames.forEach((f) => f.img.close?.())
+      controller.abort()
+      window.clearTimeout(timer)
+      decoder?.close()
+      decoder = undefined
     }
   }, [src])
 
+  if (failedSrc === src) return <img src={src} width={width} height={height} alt="" className="ow-modem-gif" />
   return <canvas ref={canvasRef} width={width} height={height} className="ow-modem-gif" />
 }

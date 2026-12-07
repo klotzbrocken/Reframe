@@ -1,4 +1,5 @@
 export interface ThemeSummary {
+  group?: ThemeGroup
   id: string
   name: string
   era: string
@@ -72,6 +73,7 @@ export const TOOLBAR_ITEMS = [
 export type ToolbarItem = (typeof TOOLBAR_ITEMS)[number] | '|'
 
 export interface ThemeManifest {
+  group?: ThemeGroup
   id: string
   name: string
   era?: string
@@ -90,7 +92,10 @@ export interface ThemeManifest {
   oldWebDate?: string
   /** Layout hints the structural UI reads (visuals stay in theme.css). */
   layout?: {
-    tabsPosition?: 'top' | 'bottom'
+    tabsPosition?: 'top' | 'bottom' | 'caption' | 'aboveNavigation'
+    /** Use the bundled themes/<id>/newtab.html on explicit new tabs. */
+    newTabPage?: boolean
+    ownCaption?: boolean
     showStatusBar?: boolean
     showMenuBar?: boolean
     showTabs?: boolean
@@ -109,7 +114,7 @@ export interface ThemeManifest {
      *  URL lives in the status bar at the foot of the window). */
     addressPosition?: 'top' | 'bottom'
     /** Dock a left side panel beside the page (Opera 3.x HotList). */
-    sidePanel?: 'hotlist' | 'explorer'
+    sidePanel?: 'hotlist' | 'explorer' | 'navigator'
     /** Pin the window caption to one era instead of following the user's
      *  menu-style setting. For a theme whose whole point is a particular
      *  window frame — IE 8 is Windows 7, a Win98 caption on it is wrong. */
@@ -271,6 +276,12 @@ export const MAC_THEMES: ReadonlySet<string> = new Set([
   'aol40mac',
   'netpositive'
 ])
+
+export const THEME_GROUPS = { win: 'Windows', mac: 'Mac & misc', unix: 'Unix / KDE' } as const
+export type ThemeGroup = keyof typeof THEME_GROUPS
+export const themeGroups = Object.keys(THEME_GROUPS) as ThemeGroup[]
+export const groupForTheme = (theme: Pick<ThemeSummary, 'id' | 'group'> | undefined): ThemeGroup =>
+  theme?.group ?? (theme && MAC_THEMES.has(theme.id) ? 'mac' : 'win')
 
 /** Themes that paint their own window caption — the Mac ones plus Mosaic's
  *  X11 frame. base.css skips these when a Windows title-bar style is picked

@@ -16,6 +16,7 @@ import { writeFile } from 'fs/promises'
 import { pathToFileURL } from 'url'
 import type {
   ContentInsets,
+  CrtMode,
   HeldPage,
   MenuCommand,
   ScrapCapture,
@@ -26,11 +27,12 @@ import { normalizeInput, isAllowedExternal } from '../shared/url'
 import { pageUrl } from './page-url'
 import { applyAdblock } from './adblock'
 
-/** SSO / OAuth provider hosts whose window.open popups must stay real popups
- *  (with an intact window.opener) instead of being rerouted to a tab. */
+/** SSO / OAuth provider hosts. Their window.open popups must stay real popups
+ *  (with an intact window.opener) instead of being rerouted to a tab, and they
+ *  are the only hosts that get the high-entropy client hints (see index.ts). */
 const AUTH_HOSTS =
   /(^|\.)(accounts\.google\.com|appleid\.apple\.com|login\.microsoftonline\.com|login\.live\.com|github\.com|www\.facebook\.com|login\.yahoo\.com|www\.linkedin\.com|www\.dropbox\.com|slack\.com)$/i
-function isAuthPopup(u: string): boolean {
+export function isAuthHost(u: string): boolean {
   try {
     return AUTH_HOSTS.test(new URL(u).hostname)
   } catch {
@@ -72,7 +74,7 @@ const WB_TS_RE = /\/web\/(\d{4,14})(?:[a-z]{2}_)?\//i
  * request (e.g. "compare with 2015 instead") would be silently ignored in
  * favour of whatever happens to be on screen.
  */
-function snapshotFromUrl(
+export function snapshotFromUrl(
   current: string,
   originalUrl: string,
   year: number
@@ -112,10 +114,9 @@ interface Tab {
   id: number
   view: WebContentsView
   favicon: string | null
+  sleepPending?: boolean
   /** Key of the injected "hide images" stylesheet, when images are off. */
   imagesOffKey?: string
-  /** Whether the CDP debugger is attached (for network throttling). */
-  dbgAttached?: boolean
 }
 
 const DEFAULT_INSETS: ContentInsets = { top: 78, right: 0, bottom: 26, left: 0 }
@@ -142,6 +143,13 @@ const SPEEDS: Record<string, { down: number; up: number; latency: number }> = {
  */
 export class BrowserShell {
   private tabs = new Map<number, Tab>()
+  private downloads = new WeakMap<WebContents, number>()
+  private sleeping = new Map<number, {
+    state: TabState
+    entries: Electron.NavigationEntry[]
+    index: number
+    zoom: number
+  }>()
   private order: number[] = []
   private activeId: number | null = null
   private nextId = 1
@@ -169,7 +177,7 @@ export class BrowserShell {
   private scrollbarStyle = ''
   // Global "CRT screen effect" toggle (Settings). Pushed into every page preload
   // with the display mode; the chrome renderer draws its own matching overlay.
-  private crtEnabled = false
+  private crtMode: CrtMode = false
 
   constructor(
     private win: BaseWindow,
@@ -199,7 +207,14 @@ export class BrowserShell {
 
   // --- window controls -----------------------------------------------------
 
+  private trackDownload = (_event: Electron.Event, item: Electron.DownloadItem, wc: WebContents): void => {
+    if (!wc) return
+    this.downloads.set(wc, (this.downloads.get(wc) ?? 0) + 1)
+    item.once('done', () => this.downloads.set(wc, (this.downloads.get(wc) ?? 1) - 1))
+  }
+
   wireWindow(): void {
+    this.chromeView.webContents.session.on('will-download', this.trackDownload)
     const send = (): void =>
       this.emit({ type: 'window-maximize', maximized: this.win.isMaximized() })
     this.win.on('maximize', send)
@@ -271,7 +286,7 @@ export class BrowserShell {
   // --- layout --------------------------------------------------------------
 
   tabCount(): number {
-    return this.tabs.size
+    return this.order.length
   }
 
   setInsets(insets: ContentInsets): void {
@@ -301,6 +316,22 @@ export class BrowserShell {
 
   createTab(url = 'about:blank'): number {
     const id = this.nextId++
+    const tab = this.createLiveTab(id)
+    this.order.push(id)
+    this.emit({ type: 'tab-created', tab: this.stateOf(tab) })
+    this.activateTab(id)
+
+    // Always commit a document — a real URL, or about:blank for a blank new tab.
+    // Without this the view stays empty, and on the born-transparent window (Vista
+    // glass) an empty view has nothing to paint, so the content area shows straight
+    // through to the desktop. about:blank commits a white page over the opaque
+    // white backing set above, keeping the new tab solid.
+    const target = normalizeInput(url)
+    tab.view.webContents.loadURL(target || 'about:blank').catch(() => {})
+    return id
+  }
+
+  private createLiveTab(id: number): Tab {
     const view = new WebContentsView({
       webPreferences: {
         contextIsolation: true,
@@ -319,24 +350,93 @@ export class BrowserShell {
     view.setBackgroundColor('#ffffff')
     const tab: Tab = { id, view, favicon: null }
     this.tabs.set(id, tab)
-    this.order.push(id)
     this.win.contentView.addChildView(view)
     this.wire(tab)
     // Register the Chrome shim before the first navigation commits.
-    if (this.ensureDebugger(view.webContents)) tab.dbgAttached = true
     void this.applySpeed(tab)
 
-    this.emit({ type: 'tab-created', tab: this.stateOf(tab) })
-    this.activateTab(id)
+    return tab
+  }
 
-    // Always commit a document — a real URL, or about:blank for a blank new tab.
-    // Without this the view stays empty, and on the born-transparent window (Vista
-    // glass) an empty view has nothing to paint, so the content area shows straight
-    // through to the desktop. about:blank commits a white page over the opaque
-    // white backing set above, keeping the new tab solid.
-    const target = normalizeInput(url)
-    view.webContents.loadURL(target || 'about:blank').catch(() => {})
-    return id
+  private canSleep(tab: Tab): boolean {
+    const wc = tab.view.webContents
+    return !tab.sleepPending && !wc.isDestroyed() && !wc.isLoadingMainFrame() && !this.downloads.get(wc)
+  }
+
+  showTabMenu(id: number): void {
+    const sleeping = this.sleeping.has(id)
+    const tab = this.tabs.get(id)
+    if (!tab && !sleeping) return
+    Menu.buildFromTemplate([{
+      label: sleeping ? 'Wake tab' : 'Put tab to sleep (reload on wake)',
+      enabled: sleeping || (!!tab && this.canSleep(tab)),
+      click: () => sleeping ? this.activateTab(id) : this.sleepTab(id)
+    }]).popup()
+  }
+
+  private sleepTab(id: number): void {
+    const tab = this.tabs.get(id)
+    if (!tab || !this.canSleep(tab)) return
+    const wc = tab.view.webContents
+    const state = {
+      ...this.stateOf(tab),
+      sleeping: true,
+      isLoading: false,
+      canGoBack: false,
+      canGoForward: false
+    }
+    const saved = {
+      state,
+      entries: wc.navigationHistory.getAllEntries(),
+      index: wc.navigationHistory.getActiveIndex(),
+      zoom: wc.getZoomFactor()
+    }
+    tab.sleepPending = true
+    const finish = (): void => {
+      if (this.tabs.get(id) !== tab) return
+      this.tabs.delete(id)
+      this.sleeping.set(id, saved)
+      if (this.win.contentView.children.includes(tab.view)) this.win.contentView.removeChildView(tab.view)
+      this.emit({ type: 'tab-updated', tab: state })
+    }
+    wc.once('destroyed', finish)
+    wc.once('will-prevent-unload', (event) => {
+      const choice = dialog.showMessageBoxSync({
+        type: 'question', buttons: ['Keep tab open', 'Put tab to sleep'],
+        defaultId: 0, cancelId: 0, message: 'This page asked to stay open.',
+        detail: 'Putting it to sleep may discard unsaved changes.'
+      })
+      if (choice === 1) event.preventDefault()
+      else {
+        tab.sleepPending = false
+        wc.removeListener('destroyed', finish)
+      }
+    })
+    wc.close({ waitForBeforeUnload: true })
+  }
+
+  private wakeTab(id: number): Tab | undefined {
+    const saved = this.sleeping.get(id)
+    if (!saved) return this.tabs.get(id)
+    const tab = this.createLiveTab(id)
+    this.sleeping.delete(id)
+    tab.favicon = saved.state.favicon
+    const wc = tab.view.webContents
+    wc.setZoomFactor(saved.zoom)
+    // Electron 43 restores serialized page state and the back/forward index.
+    // Older development runtimes can still reopen the saved URL.
+    const history = wc.navigationHistory as Electron.NavigationHistory & {
+      restore?: (options: { entries: Electron.NavigationEntry[]; index: number }) => Promise<void>
+    }
+    const load = typeof history.restore === 'function' && saved.entries.length
+      ? history.restore({ entries: saved.entries, index: saved.index })
+      : wc.loadURL(saved.state.url || 'about:blank')
+    void load.catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ERR_ABORTED' && this.tabs.get(id) === tab && !wc.isDestroyed() && !wc.isLoading() && !wc.getURL()) {
+        void wc.loadURL(saved.state.url || 'about:blank').catch(() => {})
+      }
+    })
+    return tab
   }
 
   /** The window is closing: close every page's WebContents plus the chrome
@@ -346,14 +446,19 @@ export class BrowserShell {
    *  receive them is going away in the same breath. */
   dispose(): void {
     this.endWindowDrag()
-    for (const tab of this.tabs.values()) {
+    if (!this.chromeView.webContents.isDestroyed()) {
+      this.chromeView.webContents.session.removeListener('will-download', this.trackDownload)
+    }
+    this.sleeping.clear()
+    const liveTabs = [...this.tabs.values()]
+    this.tabs.clear()
+    for (const tab of liveTabs) {
       try {
         tab.view.webContents.close()
       } catch {
         /* already gone */
       }
     }
-    this.tabs.clear()
     this.order = []
     this.activeId = null
     try {
@@ -365,26 +470,39 @@ export class BrowserShell {
 
   closeTab(id: number): void {
     const tab = this.tabs.get(id)
-    if (!tab) return
-    this.win.contentView.removeChildView(tab.view)
-    try {
-      tab.view.webContents.close()
-    } catch {
-      /* already gone */
+    if (!this.sleeping.delete(id) && !tab) return
+    if (tab) {
+      this.tabs.delete(id)
+      this.win.contentView.removeChildView(tab.view)
+      try {
+        tab.view.webContents.close()
+      } catch {
+        /* already gone */
+      }
     }
-    this.tabs.delete(id)
+    const idx = this.order.indexOf(id)
     this.order = this.order.filter((t) => t !== id)
     this.emit({ type: 'tab-closed', id })
 
+    // Never leave the window without a tab. The chrome keeps the closed tab's
+    // id, so the address bar would go on addressing a tab that no longer
+    // exists and nothing would load — the browser would look frozen.
+    if (this.order.length === 0) {
+      this.activeId = null
+      this.createTab()
+      return
+    }
+
     if (this.activeId === id) {
       this.activeId = null
-      const next = this.order[this.order.length - 1]
-      if (next != null) this.activateTab(next)
+      // The neighbour, as every real browser does: whichever tab slid into the
+      // closed one's place, or the new last one when the closed tab was last.
+      this.activateTab(this.order[idx] ?? this.order[this.order.length - 1])
     }
   }
 
   activateTab(id: number): void {
-    const tab = this.tabs.get(id)
+    const tab = this.wakeTab(id)
     if (!tab) return
     for (const [tid, t] of this.tabs) {
       const isActive = tid === id
@@ -406,11 +524,22 @@ export class BrowserShell {
 
   // --- navigation ----------------------------------------------------------
 
+  private navigationContents(id: number): WebContents | undefined {
+    if (this.sleeping.has(id)) {
+      if (this.activeId === id) this.activateTab(id)
+      else {
+        const tab = this.wakeTab(id)
+        tab?.view.setVisible(false)
+        tab?.view.webContents.setAudioMuted(true)
+      }
+    }
+    return this.tabs.get(id)?.view.webContents
+  }
+
   navigate(id: number, input: string): void {
-    const tab = this.tabs.get(id)
-    if (!tab) return
     const target = normalizeInput(input)
-    if (target) tab.view.webContents.loadURL(target).catch(() => {})
+    if (!target) return
+    void this.navigationContents(id)?.loadURL(target).catch(() => {})
   }
 
   goBack(id: number): void {
@@ -430,8 +559,9 @@ export class BrowserShell {
   /** Load a theme's bundled "About <browser>" history page in the given tab. */
   openAbout(id: number, themeId: string): void {
     const safe = /^[a-z0-9-]+$/i.test(themeId) ? themeId : ''
-    const wc = this.tabs.get(id)?.view.webContents
-    if (!safe || !wc || wc.isDestroyed()) return
+    if (!safe) return
+    const wc = this.navigationContents(id)
+    if (!wc || wc.isDestroyed()) return
     void wc.loadURL(pageUrl(`about/${safe}.html`))
   }
 
@@ -439,8 +569,9 @@ export class BrowserShell {
    *  Both ids are gated to plain slugs so the path can't escape the bundle. */
   openThemePage(id: number, themeId: string, page: string): void {
     const slug = /^[a-z0-9-]+$/i
-    const wc = this.tabs.get(id)?.view.webContents
-    if (!slug.test(themeId) || !slug.test(page) || !wc || wc.isDestroyed()) return
+    if (!slug.test(themeId) || !slug.test(page)) return
+    const wc = this.navigationContents(id)
+    if (!wc || wc.isDestroyed()) return
     void wc.loadURL(pageUrl(`themes/${themeId}/${page}.html`))
   }
 
@@ -465,6 +596,7 @@ export class BrowserShell {
   }
 
   reload(id: number): void {
+    if (this.sleeping.has(id)) return this.activateTab(id)
     this.tabs.get(id)?.view.webContents.reload()
   }
 
@@ -517,7 +649,7 @@ export class BrowserShell {
       const onWayback = /(^|\/\/)web\.archive\.org\//i.test(wc.getURL())
       const todayPng =
         onWayback && opts.originalUrl
-          ? (await this.captureUrlFull(opts.originalUrl)).png
+          ? await this.captureUrl(opts.originalUrl)
           : (await wc.capturePage()).toPNG()
 
       if (!opts.originalUrl) return { error: 'No page URL' }
@@ -541,7 +673,7 @@ export class BrowserShell {
       if (Math.abs(Number(snap.year) - opts.year) > 1) {
         return { suggestYear: snap.year }
       }
-      const yearPng = (await this.captureUrlFull(snap.url)).png
+      const yearPng = await this.captureUrl(snap.url)
       const toUrl = (b: Buffer): string => 'data:image/png;base64,' + b.toString('base64')
       return { today: toUrl(todayPng), year: toUrl(yearPng), snapYear: snap.year }
     } catch (e) {
@@ -616,13 +748,9 @@ export class BrowserShell {
     }
   }
 
-  /** Load a URL in a temporary view hidden BEHIND the active page (no flicker)
-   *  and capture it, then tear the view down. */
-  /** Load `url` in a hidden off-screen view and return its screenshot plus the
-   *  page's innerText and title (used for the live "Today" shot + AI prompt). */
-  private async captureUrlFull(
-    url: string
-  ): Promise<{ png: Buffer; text: string; title: string }> {
+  /** Load `url` in a temporary view hidden BEHIND the active page (no flicker)
+   *  and return its screenshot, then tear the view down. */
+  private async captureUrl(url: string): Promise<Buffer> {
     const [w, h] = this.win.getContentSize()
     const { top, right, bottom, left } = this.insets
     const view = new WebContentsView({
@@ -643,14 +771,7 @@ export class BrowserShell {
       await view.webContents.loadURL(url)
       await view.webContents.executeJavaScript(WAIT_IMAGES_JS).catch(() => {})
       await new Promise((r) => setTimeout(r, 400)) // final paint settle
-      const text = String(
-        await view.webContents
-          .executeJavaScript('document.body ? document.body.innerText : ""')
-          .catch(() => '')
-      )
-      const title = view.webContents.getTitle() || ''
-      const png = (await view.webContents.capturePage()).toPNG()
-      return { png, text, title }
+      return (await view.webContents.capturePage()).toPNG()
     } finally {
       this.win.contentView.removeChildView(view)
       if (!view.webContents.isDestroyed()) view.webContents.close()
@@ -736,7 +857,6 @@ export class BrowserShell {
     if (wc.isDestroyed()) return
     const p = SPEEDS[this.speed] ?? SPEEDS.full
     if (!this.ensureDebugger(wc)) return
-    tab.dbgAttached = true
     // `full` maps to down/up = -1 (no throttle). Only enable the Network domain
     // while actually throttling; at full speed disable it again so Chromium stops
     // buffering per-request data for every tab.
@@ -850,7 +970,7 @@ export class BrowserShell {
     })
     if (canceled || !filePaths.length) return
     const id = this.activeId
-    const wc = id != null ? this.tabs.get(id)?.view.webContents : undefined
+    const wc = id != null ? this.navigationContents(id) : undefined
     if (!wc || wc.isDestroyed()) return
     wc.loadURL(pathToFileURL(filePaths[0]).toString()).catch(() => {})
   }
@@ -902,6 +1022,7 @@ export class BrowserShell {
         click: () => this.sendMenuCommand({ cmd: 'add-bookmark', title, url })
       },
       { type: 'separator' },
+      { label: 'Put tab to sleep (reload on wake)', enabled: this.canSleep(tab), click: () => this.sleepTab(tab.id) },
       { label: 'Reload', click: () => wc.reload() },
       {
         label: 'Reload (Wayback)',
@@ -930,7 +1051,7 @@ export class BrowserShell {
 
   getSnapshot(): { tabs: TabState[]; activeId: number | null } {
     return {
-      tabs: this.order.map((id) => this.stateOf(this.tabs.get(id)!)),
+      tabs: this.order.map((id) => this.sleeping.get(id)?.state ?? this.stateOf(this.tabs.get(id)!)),
       activeId: this.activeId
     }
   }
@@ -938,7 +1059,9 @@ export class BrowserShell {
   // --- internals -----------------------------------------------------------
 
   private push(tab: Tab): void {
-    this.emit({ type: 'tab-updated', tab: this.stateOf(tab) })
+    if (this.tabs.get(tab.id) === tab && !tab.view.webContents.isDestroyed()) {
+      this.emit({ type: 'tab-updated', tab: this.stateOf(tab) })
+    }
   }
 
   private wire(tab: Tab): void {
@@ -961,7 +1084,6 @@ export class BrowserShell {
       } catch {
         /* already detached */
       }
-      tab.dbgAttached = false
       wc.openDevTools({ mode: 'detach' })
     })
 
@@ -998,7 +1120,7 @@ export class BrowserShell {
     // complete. So auth-provider popups are allowed as genuine child windows
     // (they inherit the Chrome UA + client-hint headers from the shared session).
     wc.setWindowOpenHandler(({ url }) => {
-      if (isAuthPopup(url)) {
+      if (isAuthHost(url)) {
         return {
           action: 'allow',
           overrideBrowserWindowOptions: {
@@ -1045,8 +1167,9 @@ export class BrowserShell {
   }
 
   /** Toggle the CRT screen effect for page content, and push it live. */
-  setCrt(on: boolean): void {
-    this.crtEnabled = !!on
+  setCrt(mode: CrtMode): void {
+    if (mode === this.crtMode) return
+    this.crtMode = mode
     this.broadcastDisplay()
   }
 
@@ -1084,6 +1207,7 @@ export class BrowserShell {
     typo: string
     scrollbar: string
     crt: boolean
+    crtStatic: boolean
   } {
     const o = origin ? this.displayBySite[origin] : undefined
     return {
@@ -1091,7 +1215,8 @@ export class BrowserShell {
       dither: this.globalDisplay.dither,
       typo: o?.typo ?? this.globalDisplay.typo,
       scrollbar: this.scrollbarStyle,
-      crt: this.crtEnabled
+      crt: !!this.crtMode,
+      crtStatic: this.crtMode === 'static'
     }
   }
 

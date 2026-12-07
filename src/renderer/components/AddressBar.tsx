@@ -162,6 +162,7 @@ export function AddressBar({
         <input
           ref={inputRef}
           className="ow-address-input"
+          aria-label={label || 'Address'}
           style={favicon ? { backgroundImage: `url("${favicon}")` } : undefined}
           value={value}
           spellCheck={false}

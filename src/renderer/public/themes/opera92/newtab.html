@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:">
+<title>Speed Dial</title><link rel="stylesheet" href="newtab.css"><script type="module" src="newtab.js"></script></head>
+<body><main><h1><img src="assets/emblem.svg" width="36" height="36" alt="">Speed Dial</h1><div id="grid" aria-label="Speed Dial destinations"></div>
+<p class="hint">Select an empty slot to add a page. Use Edit to change its address or picture.</p></main>
+<dialog><form><h2>Edit Speed Dial</h2><label>Title<input name="title" maxlength="80" required></label>
+<label>Web address<input type="url" name="url" required placeholder="https://"></label>
+<label>Preview image (optional)<input type="file" name="picture" accept="image/png,image/jpeg,image/webp"></label>
+<p role="alert"></p><footer><button type="button" id="remove">Clear slot</button><button type="button" id="cancel">Cancel</button><button type="submit">Save</button></footer></form></dialog></body></html>

@@ -516,7 +516,7 @@ const CRT_CSS =
   '::before{content:"";position:absolute;inset:0;pointer-events:none;' +
   'background:linear-gradient(rgba(18,16,16,0) 50%,rgba(0,0,0,.16) 50%),' +
   'linear-gradient(90deg,rgba(255,0,0,.05),rgba(0,255,0,.015),rgba(0,0,255,.05));' +
-  'background-size:100% 3px,4px 100%;animation:reframe-crt-flicker .12s steps(2) infinite}' +
+  'background-size:100% 3px,4px 100%;opacity:.96}' +
   '#' +
   CRT_ID +
   '::after{content:"";position:absolute;inset:0;pointer-events:none;' +
@@ -562,6 +562,7 @@ function applyDisplay(
     typo?: string
     scrollbar?: string
     crt?: boolean
+    crtStatic?: boolean
   } | null
 ): void {
   const drop = (k: string | null): null => {
@@ -603,7 +604,8 @@ function applyDisplay(
   }
   if (mode?.crt) {
     try {
-      crtKey = webFrame.insertCSS(CRT_CSS)
+      crtKey = webFrame.insertCSS(mode.crtStatic ? CRT_CSS : CRT_CSS +
+        '#' + CRT_ID + '::before{animation:reframe-crt-flicker .12s steps(2) infinite}')
     } catch {
       /* ignore */
     }

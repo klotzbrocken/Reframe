@@ -138,5 +138,23 @@
     "id": "camino",
     "name": "Camino 2.0",
     "era": "2009 \u00b7 Mac OS X"
+  },
+  {
+    "id": "chrome1",
+    "name": "Google Chrome 1.0",
+    "era": "2008 \u00b7 Windows XP",
+    "group": "win"
+  },
+  {
+    "id": "konqueror20",
+    "name": "Konqueror \u00b7 KDE 2.0",
+    "era": "2000 \u00b7 KDE / Unix",
+    "group": "unix"
+  },
+  {
+    "id": "opera92",
+    "name": "Opera 9.2",
+    "era": "2007 \u00b7 Windows XP",
+    "group": "win"
   }
 ]
