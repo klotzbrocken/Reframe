@@ -110,6 +110,10 @@ const WAIT_IMAGES_JS = `new Promise((resolve) => {
   } catch (e) { resolve(true); }
 })`
 
+/** How long the off-screen share capture may spend loading before we stop it and
+ *  shoot whatever has painted. Archive pages can hang for minutes. */
+const CAPTURE_DEADLINE_MS = 15_000
+
 interface Tab {
   id: number
   view: WebContentsView
@@ -622,8 +626,8 @@ export class BrowserShell {
   }
 
   /** "Today vs {year}" share: capture the live viewport (Today) plus a real
-   *  Wayback Machine snapshot of the same page for {year}. Returns both as
-   *  base64 PNG data URLs; the renderer composes the final image. */
+   *  Wayback Machine snapshot of the same page for {year}. Returns both as raw
+   *  PNG bytes; the renderer composes the final image. */
   async shareSources(
     id: number,
     opts: {
@@ -634,8 +638,8 @@ export class BrowserShell {
       originalUrl?: string
     }
   ): Promise<{
-    today?: string
-    year?: string
+    today?: Uint8Array
+    year?: Uint8Array
     snapYear?: string
     suggestYear?: string
     error?: string
@@ -650,7 +654,7 @@ export class BrowserShell {
       const todayPng =
         onWayback && opts.originalUrl
           ? await this.captureUrl(opts.originalUrl)
-          : (await wc.capturePage()).toPNG()
+          : this.toCssPng(await wc.capturePage())
 
       if (!opts.originalUrl) return { error: 'No page URL' }
       // If the tab is ALREADY showing a capture, THAT capture is the one to
@@ -674,8 +678,9 @@ export class BrowserShell {
         return { suggestYear: snap.year }
       }
       const yearPng = await this.captureUrl(snap.url)
-      const toUrl = (b: Buffer): string => 'data:image/png;base64,' + b.toString('base64')
-      return { today: toUrl(todayPng), year: toUrl(yearPng), snapYear: snap.year }
+      // Raw bytes, not a base64 data URL: base64 adds a third to everything that
+      // follows it — the string here, the IPC copy, the string in the renderer.
+      return { today: todayPng, year: yearPng, snapYear: snap.year }
     } catch (e) {
       return { error: e instanceof Error ? e.message : 'Share failed' }
     }
@@ -767,15 +772,42 @@ export class BrowserShell {
     const active = this.activeId != null ? this.tabs.get(this.activeId) : undefined
     if (active) this.win.contentView.addChildView(active.view)
     if (this.chromeOnTop) this.win.contentView.addChildView(this.chromeView)
+    let timedOut = false
+    const deadline = setTimeout(() => {
+      timedOut = true
+      if (!view.webContents.isDestroyed()) view.webContents.stop()
+    }, CAPTURE_DEADLINE_MS)
     try {
-      await view.webContents.loadURL(url)
-      await view.webContents.executeJavaScript(WAIT_IMAGES_JS).catch(() => {})
+      try {
+        await view.webContents.loadURL(url)
+      } catch (e) {
+        // Our own stop() aborts the load — shoot what painted. Anything else is
+        // a real failure and belongs in the share's error message.
+        if (!timedOut) throw e
+      }
+      // Waiting for images on a page we just gave up on would only burn the
+      // settle time twice over.
+      if (!timedOut) await view.webContents.executeJavaScript(WAIT_IMAGES_JS).catch(() => {})
       await new Promise((r) => setTimeout(r, 400)) // final paint settle
-      return (await view.webContents.capturePage()).toPNG()
+      return this.toCssPng(await view.webContents.capturePage())
     } finally {
+      clearTimeout(deadline)
       this.win.contentView.removeChildView(view)
       if (!view.webContents.isDestroyed()) view.webContents.close()
     }
+  }
+
+  /** PNG bytes of a capture, downscaled to the size it was shown at.
+   *
+   *  capturePage() returns DEVICE pixels — four times the data on a 2× display —
+   *  and both consumers show the shot no larger than the page area it came from:
+   *  the share image draws it 900 px wide, the compare slider fills the window.
+   *  Shrinking it here shrinks the PNG buffer, the IPC copy and the renderer's
+   *  canvas in one go. */
+  private toCssPng(img: Electron.NativeImage): Buffer {
+    const [w] = this.win.getContentSize()
+    const cssW = Math.max(1, Math.round(w - this.insets.left - this.insets.right))
+    return (img.getSize().width > cssW ? img.resize({ width: cssW, quality: 'good' }) : img).toPNG()
   }
 
   /** Save a base64 PNG data URL via a native dialog, then reveal it. */

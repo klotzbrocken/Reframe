@@ -1144,6 +1144,16 @@ export function App() {
     then: string
     year: string
   } | null>(null)
+  // The two shots are blob URLs (see fetchThenAndNow): free the pair when a newer
+  // one replaces it, or nothing ever does.
+  useEffect(() => {
+    if (!compareShot) return
+    const { today, then } = compareShot
+    return () => {
+      URL.revokeObjectURL(today)
+      URL.revokeObjectURL(then)
+    }
+  }, [compareShot])
   // Float the chrome above the page view, or the page covers the overlay.
   useEffect(() => {
     requestChromeTop('compare', compareOpen)
@@ -1211,6 +1221,10 @@ export function App() {
       setShareImg(await composeShare(shot.today, shot.then, shot.year))
     } catch {
       setShareError('Could not compose the image')
+    } finally {
+      // The dialog shows the composed image; the two source blobs are done with.
+      URL.revokeObjectURL(shot.today)
+      URL.revokeObjectURL(shot.then)
     }
     setShareBusy(false)
   }

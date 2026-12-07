@@ -118,8 +118,9 @@ export interface OldwebAPI {
       originalUrl?: string
     }
   ): Promise<{
-    today?: string
-    year?: string
+    /** Raw PNG bytes — see BrowserShell.shareSources. */
+    today?: Uint8Array
+    year?: Uint8Array
     snapYear?: string
     suggestYear?: string
     error?: string

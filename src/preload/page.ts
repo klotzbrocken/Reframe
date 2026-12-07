@@ -551,11 +551,47 @@ function applyCrt(on: boolean | undefined): void {
   }
 }
 
-let filterKey: string | null = null
-let typoKey: string | null = null
-let scrollKey: string | null = null
-let crtKey: string | null = null
-function applyDisplay(
+/** One inserted-CSS layer. `css` is what is in the frame right now, or null
+ *  while nothing is — including after a failed insert, so the next broadcast
+ *  installs it instead of believing it is already there. */
+type Layer = { key: string | null; css: string | null }
+const layers: Record<'filter' | 'typo' | 'scroll' | 'crt', Layer> = {
+  filter: { key: null, css: null },
+  typo: { key: null, css: null },
+  scroll: { key: null, css: null },
+  crt: { key: null, css: null }
+}
+
+/**
+ * Swap a layer only when its OWN css changed.
+ *
+ * Every display broadcast reaches every open tab, and this used to drop all four
+ * styles and rebuild the active ones — so changing the scrollbar look also
+ * re-made the colour filter and the typography on every page. The four layers
+ * target disjoint selectors, so re-inserting one of them last does not change
+ * how the cascade resolves.
+ */
+function setLayer(l: Layer, css: string): void {
+  if (l.css === css) return
+  if (l.key) {
+    try {
+      webFrame.removeInsertedCSS(l.key)
+    } catch {
+      /* frame gone — ignore */
+    }
+    l.key = null
+  }
+  l.css = css
+  if (!css) return
+  try {
+    l.key = webFrame.insertCSS(css)
+  } catch {
+    /* insertCSS unavailable this early — forget it so the next call retries */
+    l.css = null
+  }
+}
+
+export function applyDisplay(
   mode: {
     depth?: string
     dither?: boolean
@@ -565,51 +601,22 @@ function applyDisplay(
     crtStatic?: boolean
   } | null
 ): void {
-  const drop = (k: string | null): null => {
-    try {
-      if (k) webFrame.removeInsertedCSS(k)
-    } catch {
-      /* frame gone — ignore */
-    }
-    return null
-  }
-  filterKey = drop(filterKey)
-  typoKey = drop(typoKey)
-  scrollKey = drop(scrollKey)
-  crtKey = drop(crtKey)
   const fcss = displayCss(mode)
+  setLayer(layers.filter, fcss)
   applyDisplayOverlay(!!fcss)
-  if (fcss) {
-    try {
-      filterKey = webFrame.insertCSS(fcss)
-    } catch {
-      /* insertCSS unavailable this early — ignore */
-    }
-  }
-  const tcss = typographyCss(mode?.typo)
-  if (tcss) {
-    try {
-      typoKey = webFrame.insertCSS(tcss)
-    } catch {
-      /* ignore */
-    }
-  }
-  const scss = scrollbarCss(mode?.scrollbar, mode?.crt)
-  if (scss) {
-    try {
-      scrollKey = webFrame.insertCSS(scss)
-    } catch {
-      /* ignore */
-    }
-  }
-  if (mode?.crt) {
-    try {
-      crtKey = webFrame.insertCSS(mode.crtStatic ? CRT_CSS : CRT_CSS +
-        '#' + CRT_ID + '::before{animation:reframe-crt-flicker .12s steps(2) infinite}')
-    } catch {
-      /* ignore */
-    }
-  }
+  setLayer(layers.typo, typographyCss(mode?.typo))
+  setLayer(layers.scroll, scrollbarCss(mode?.scrollbar, mode?.crt))
+  setLayer(
+    layers.crt,
+    mode?.crt
+      ? mode.crtStatic
+        ? CRT_CSS
+        : CRT_CSS +
+          '#' +
+          CRT_ID +
+          '::before{animation:reframe-crt-flicker .12s steps(2) infinite}'
+      : ''
+  )
   applyCrt(mode?.crt)
 }
 
@@ -619,6 +626,22 @@ try {
   applyDisplay(ipcRenderer.sendSync('page:getDisplay', location.origin))
 } catch {
   /* main handler not ready — the broadcast below will catch us up */
+}
+// At document-start there is nothing to hang the overlays on yet, so only their
+// CSS can land; mount the elements as soon as the document exists. Without this
+// the colour effect and the CRT stay invisible on a freshly loaded page until
+// the next broadcast happens to come along.
+try {
+  document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+      applyDisplayOverlay(!!layers.filter.css)
+      applyCrt(!!layers.crt.css)
+    },
+    { once: true }
+  )
+} catch {
+  /* no document (never in a real preload) — the broadcast below still applies */
 }
 // …and react to live changes (Settings toggles) without a reload.
 ipcRenderer.on('page:setDisplay', (_e, mode) => applyDisplay(mode))

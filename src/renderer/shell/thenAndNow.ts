@@ -13,10 +13,15 @@
  * live original off-screen when the tab itself is currently showing the archive
  * — so "today" is always today.
  */
-import type { OldwebAPI } from '../../shared/types'
-
-/** What the engine hands back, before it is made sense of. */
-type RawSources = Awaited<ReturnType<OldwebAPI['shareSources']>>
+/** What the engine hands back, with the two shots already turned into URLs an
+ *  <img> or a canvas can load. */
+type RawSources = {
+  today?: string
+  year?: string
+  snapYear?: string
+  suggestYear?: string
+  error?: string
+}
 
 export type ThenAndNow =
   /** Both shots are in hand. `year` is the snapshot's OWN year, which is not
@@ -48,13 +53,23 @@ export async function fetchThenAndNow(
   originalUrl: string
 ): Promise<ThenAndNow> {
   try {
-    const res = await window.oldweb.shareSources(tabId, {
+    const { today, year: thenPng, ...rest } = await window.oldweb.shareSources(tabId, {
       source: 'wayback',
       year,
       month,
       originalUrl
     })
-    return normalizeThenAndNow(res, year)
+    // The shots arrive as raw PNG bytes. A blob URL is what both consumers take,
+    // with no base64 string in between — but it lives until it is revoked, so
+    // the caller frees the pair of an 'ok' result when it is done with it.
+    // `as BlobPart`: Blob takes any ArrayBufferView at runtime, but the DOM types
+    // only admit a view onto a plain ArrayBuffer. Casting keeps it copy-free.
+    const toUrl = (b: Uint8Array): string =>
+      URL.createObjectURL(new Blob([b as BlobPart], { type: 'image/png' }))
+    if (today?.byteLength && thenPng?.byteLength) {
+      return normalizeThenAndNow({ ...rest, today: toUrl(today), year: toUrl(thenPng) }, year)
+    }
+    return normalizeThenAndNow(rest, year)
   } catch (e) {
     return { kind: 'error', message: e instanceof Error ? e.message : 'Capture failed' }
   }
