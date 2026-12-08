@@ -223,6 +223,9 @@ export class BrowserShell {
       this.emit({ type: 'window-maximize', maximized: this.win.isMaximized() })
     this.win.on('maximize', send)
     this.win.on('unmaximize', send)
+    // Backstop for a drag whose mouseup never reaches the chrome (the pointer
+    // ends up over another app, a native menu opens): no focus, no drag.
+    this.win.on('blur', () => this.endWindowDrag())
   }
 
   minimizeWindow(): void {
@@ -249,8 +252,16 @@ export class BrowserShell {
    * the button came up. The cursor is polled rather than driven by mousemove,
    * because the pointer leaves the view during a fast drag and the events stop
    * arriving. Windows and Linux are left alone — the CSS region works there.
+   *
+   * Polling does not mean asking the OS to move the window 60 times a second:
+   * a press is not a drag until the cursor has really left its starting point,
+   * and a position the window already has is not set again. Holding the title
+   * bar still now costs no setPosition call at all (it cost 58 a second).
    */
   private dragTimer: NodeJS.Timeout | null = null
+  /** How far the cursor must travel before a press counts as a drag, in points
+   *  — the same three RetroMac's title bars use. */
+  private static DRAG_SLOP = 3
 
   startWindowDrag(): void {
     if (process.platform !== 'darwin') return
@@ -258,10 +269,24 @@ export class BrowserShell {
     if (this.win.isDestroyed() || this.win.isMaximized() || this.win.isFullScreen()) return
     const from = screen.getCursorScreenPoint()
     const [wx, wy] = this.win.getPosition()
+    let [lastX, lastY] = [wx, wy]
+    let dragging = false
     this.dragTimer = setInterval(() => {
       if (this.win.isDestroyed()) return this.endWindowDrag()
       const p = screen.getCursorScreenPoint()
-      this.win.setPosition(wx + (p.x - from.x), wy + (p.y - from.y))
+      const dx = p.x - from.x
+      const dy = p.y - from.y
+      if (!dragging) {
+        const slop = BrowserShell.DRAG_SLOP
+        if (Math.abs(dx) < slop && Math.abs(dy) < slop) return
+        dragging = true
+      }
+      const x = wx + dx
+      const y = wy + dy
+      if (x === lastX && y === lastY) return
+      lastX = x
+      lastY = y
+      this.win.setPosition(x, y)
     }, 16)
   }
 

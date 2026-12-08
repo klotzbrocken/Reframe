@@ -274,7 +274,7 @@ export function SettingsDialog({
                 </select>
               </label>
               <label className="ow-field">
-                <span>Title bar style (window controls)</span>
+                <span>Title bar style — default for themes without their own</span>
                 <select
                   value={menuStyle}
                   onChange={(e) => setMenuStyle(e.target.value as 'win98' | 'luna' | 'vista')}

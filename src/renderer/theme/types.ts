@@ -288,3 +288,30 @@ export const groupForTheme = (theme: Pick<ThemeSummary, 'id' | 'group'> | undefi
  *  (`.ow-root[data-own-chrome]`). */
 export const ownChrome = (themeId: string): boolean =>
   MAC_THEMES.has(themeId) || themeId === 'mosaic'
+
+export type CaptionStyle = 'win98' | 'luna' | 'vista'
+
+/**
+ * What the window caption IS — for the CSS and for the native window at once.
+ *
+ * These were two decisions made apart, and they disagreed: base.css drops the
+ * Windows caption styles on a theme that paints its own
+ * (`:not([data-own-chrome])`), while the backing call only looked at the picked
+ * style. So Chrome 1 with the global Vista setting drew its own blue bar over a
+ * see-through window — and asked Windows for acrylic behind it.
+ *
+ * A theme's `clearBacking` stays an independent reason to go see-through:
+ * NetPositive's BeOS tab leaves the rest of the top row outside the window, and
+ * that has nothing to do with glass.
+ */
+export function captionDecision(
+  themeId: string,
+  layout: ThemeManifest['layout'] | undefined,
+  menuStyle: CaptionStyle | undefined
+): { style: CaptionStyle; ownChrome: boolean; glass: boolean; clearBacking: boolean } {
+  const own = ownChrome(themeId) || layout?.ownCaption === true
+  const style = layout?.captionStyle || menuStyle || 'win98'
+  // Glass only where the glass caption is actually drawn.
+  const glass = !own && style === 'vista'
+  return { style, ownChrome: own, glass, clearBacking: glass || layout?.clearBacking === true }
+}

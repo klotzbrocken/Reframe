@@ -37,7 +37,7 @@ import { useShell } from './shell/useShell'
 import { stripWaybackDisplay, unwrapWayback, waybackDisplay, wrapWayback } from './shell/wayback'
 import type { NativeMenuItem, WaybackTimeline } from '../shared/types'
 import { themeEngine, safeThemeId } from './theme/loader'
-import { groupForTheme, themeGroups, THEME_GROUPS, MAC_THEMES, ownChrome } from './theme/types'
+import { groupForTheme, themeGroups, THEME_GROUPS, MAC_THEMES, captionDecision } from './theme/types'
 import {
   DEFAULT_LABELS,
   DEFAULT_MENUS,
@@ -615,14 +615,14 @@ export function App() {
   useEffect(() => {
     window.oldweb.setCrt(settings.crt ?? false)
   }, [settings.crt])
-  // Clear window backing: for the Vista title-bar style (macOS vibrancy /
-  // Windows acrylic), and for any theme asking for it because its chrome does
-  // not cover the whole window (NetPositive's BeOS tab). Off restores opaque.
+  // The caption, decided once for the CSS and the native window together (see
+  // captionDecision). Clear backing means macOS vibrancy / Windows acrylic for
+  // the Vista glass caption, or a theme whose chrome does not cover the whole
+  // window (NetPositive's BeOS tab). Off restores opaque grey.
+  const caption = captionDecision(themeId, manifest?.layout, settings.menuStyle)
   useEffect(() => {
-    const clear = manifest?.layout?.clearBacking === true
-    const caption = manifest?.layout?.captionStyle ?? settings.menuStyle
-    window.oldweb.setGlass(caption === 'vista' || clear)
-  }, [settings.menuStyle, manifest])
+    window.oldweb.setGlass(caption.clearBacking)
+  }, [caption.clearBacking])
   // Retro "display" effect on page content: colour-depth reduction + dither, plus
   // the Classic Web Typography level. Both default OFF — pages render normally
   // unless the user opts in via Settings. `era` resolves against the theme's era
@@ -2266,11 +2266,11 @@ export function App() {
   return (
     <div
       className="ow-root"
-      data-menu-style={layout.captionStyle || settings.menuStyle || 'win98'}
+      data-menu-style={caption.style}
       data-fab-mark={settings.hideFabMark ? 'hidden' : undefined}
       data-manual-drag={navigator.userAgent.includes('Macintosh') ? '' : undefined}
       data-theme={themeId}
-      data-own-chrome={ownChrome(themeId) || layout.ownCaption === true ? '' : undefined}
+      data-own-chrome={caption.ownChrome ? '' : undefined}
       data-loading={loading ? '' : undefined}
       data-toolbar-collapsed={toolbarHidden ? '' : undefined}
       data-menu-size={settings.menuFontSize || 'normal'}
