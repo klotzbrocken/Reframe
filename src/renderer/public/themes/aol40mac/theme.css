@@ -171,3 +171,10 @@
   top: 50%;
   transform: translateY(-50%);
 }
+
+/* An inactive Platinum window shows no boxes at all — the first click only
+   brings it forward (Mac OS 8/9). `visibility` also takes them out of the tab
+   order, so nothing reachable stops working. */
+.ow-root[data-window-inactive] .ow-winbtn {
+  visibility: hidden;
+}

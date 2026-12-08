@@ -17,7 +17,8 @@
     "release:win": "node build/ensure-release.cjs && electron-vite build && electron-builder --win --publish always",
     "package:linux": "electron-vite build && electron-builder --linux",
     "release:linux": "node build/ensure-release.cjs && electron-vite build && electron-builder --linux --publish always",
-    "test": "vitest run"
+    "test": "vitest run",
+    "gallery": "node build/titlebar-gallery.mjs"
   },
   "build": {
     "appId": "app.myretromac.reframe",

@@ -1944,6 +1944,13 @@ export function App() {
   const titleText = isAol
     ? 'America Online'
     : (activeTab?.title ? `${activeTab.title} - ` : '') + 'Reframe'
+  // The window carries the same name as its caption, so the OS window menu, the
+  // app switcher and a screen reader all say what is on screen. The caption is
+  // composed here because the rule is the theme's (AOL keeps its own name), so
+  // the finished string is what goes over.
+  useEffect(() => {
+    void window.oldweb.setWindowTitle(titleText)
+  }, [titleText])
 
   // The page view is measured against .ow-content__frame (not .ow-content), so a
   // theme can wrap it in an inner "child window" — the AOL MDI look: a titled

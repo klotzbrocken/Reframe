@@ -523,3 +523,10 @@
   mask-image: repeating-conic-gradient(#000 0% 25%, transparent 0% 50%);
   mask-size: 2px 2px;
 }
+
+/* An inactive Platinum window shows no boxes at all — the first click only
+   brings it forward (Mac OS 8/9). `visibility` also takes them out of the tab
+   order, so nothing reachable stops working. */
+.ow-root[data-window-inactive] .ow-winbtn {
+  visibility: hidden;
+}

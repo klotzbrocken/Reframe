@@ -2,9 +2,11 @@
  * FloatingMenu — the bottom-centre Reframe control hub.
  *
  *  - Entry point is a neutral "R✦" disc (CSS-only), kept bottom-centre.
- *  - Panel: 90s-grey card; Time Machine leads (year + Today / Time-Travel),
- *    then a compact Theme dropdown and the page-load speed.
- *  - Slider has no fill, is full-width, and is disabled in Today mode.
+ *  - Panel: 90s-grey card. A header bar, the Time Machine, then one ROW per
+ *    decision (theme, speed, display) with its caption beside the control.
+ *  - Year: density bars + a slider whose far-right stop is Today.
+ *  - Month: density bars that ARE the control (click or arrow keys). There is
+ *    deliberately no second slider — that was most of the panel's old height.
  *
  * Styling lives in the "Floating controls — redesign" block of base.css.
  */
@@ -164,6 +166,20 @@ export function FloatingMenu({
     setMonth(m)
     onWayback(yearRef.current, m)
   }
+  // The month bars replaced the month slider, so they carry its keyboard path:
+  // left/right step to the next month that actually HAS a capture.
+  const onMonthKey = (e: React.KeyboardEvent<HTMLButtonElement>): void => {
+    const step = /Right|Down/.test(e.key) ? 1 : /Left|Up/.test(e.key) ? -1 : 0
+    if (!step) return
+    e.preventDefault()
+    const row = e.currentTarget.parentElement
+    for (let m = month + step; m >= 1 && m <= 12; m += step) {
+      if (monthCount(year, m) <= 0) continue
+      ;(row?.children[m - 1] as HTMLElement | undefined)?.focus()
+      pickMonth(m)
+      return
+    }
+  }
 
   // Derived "mode" follows the slider position: the far-right stop = today.
   const isToday = year >= TODAY_STOP
@@ -209,47 +225,54 @@ export function FloatingMenu({
     return () => document.removeEventListener('keydown', onKey)
   }, [panelOpen, themeOpen])
 
+  // Nothing fetched yet: one flat baseline reads as "no data", where 31
+  // identical grey dashes read as a broken progress bar.
+  const histBlank = !YEARS.some((y) => timeline.years[y] !== undefined)
+  // Where the selected month has no capture its cell is disabled, so the strip's
+  // one tabbable cell moves to the first month that does.
+  const tabMonth = !isToday && monthCount(year, month) > 0 ? month : firstMonth(year)
+
   const current = themes.find((t) => t.id === themeId) || themes[0]
   const bigText = mode === 'today' ? 'Today' : String(year)
-  const statusText =
-    mode === 'today' ? 'live web · today' : `Wayback archive · ${MONTHS[month - 1]}`
+  const statusText = mode === 'today' ? 'live web · today' : 'Wayback archive'
 
   return (
     <div className={'ow-fab' + (panelOpen ? ' is-open' : '')} ref={ref}>
       {panelOpen && (
         <div className="ow-fab__panel">
-          {/* ---- Time Machine (hero) ---- */}
-          <div className="ow-fab__section" data-tour="timemachine">
-            <div className="ow-fab__hd">
-              <span className="ow-fab__mark" aria-hidden>
-                R<i>✦</i>
-              </span>
-              <span className="ow-fab__title">Time Machine</span>
-              <button
-                type="button"
-                className="ow-fab__hdshare"
-                title={`Share · Today vs ${shareYear}`}
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  onShare()
-                  setOpen(false)
-                }}
-              >
-                <span aria-hidden>↗</span> Share
-              </button>
-              <button
-                type="button"
-                className="ow-fab__close"
-                aria-label="Close"
-                onMouseDown={(e) => {
-                  e.preventDefault()
-                  setOpen(false)
-                }}
-              >
-                ▾
-              </button>
-            </div>
+          {/* ---- Header bar ---- */}
+          <div className="ow-fab__hd">
+            <span className="ow-fab__mark" aria-hidden>
+              R<i>✦</i>
+            </span>
+            <span className="ow-fab__title">Time Machine</span>
+            <button
+              type="button"
+              className="ow-fab__hdshare"
+              title={`Share · Today vs ${shareYear}`}
+              onMouseDown={(e) => {
+                e.preventDefault()
+                onShare()
+                setOpen(false)
+              }}
+            >
+              <span aria-hidden>↗</span> Share
+            </button>
+            <button
+              type="button"
+              className="ow-fab__close"
+              aria-label="Close"
+              onMouseDown={(e) => {
+                e.preventDefault()
+                setOpen(false)
+              }}
+            >
+              ▾
+            </button>
+          </div>
 
+          {/* ---- Time Machine ---- */}
+          <div className="ow-fab__section" data-tour="timemachine">
             <div className="ow-fab__big">
               <span className={'ow-fab__bigval' + (mode === 'today' ? ' is-word' : '')}>
                 {bigText}
@@ -261,7 +284,13 @@ export function FloatingMenu({
 
             {/* Archive Timeline — real capture density per year. Click a bar to
                 jump to a year that actually has snapshots; empty years are dimmed. */}
-            <div className={'ow-fab__hist' + (timelineLoading ? ' is-loading' : '')}>
+            <div
+              className={
+                'ow-fab__hist' +
+                (timelineLoading ? ' is-loading' : '') +
+                (histBlank ? ' is-blank' : '')
+              }
+            >
               {YEARS.map((y) => {
                 const known = timeline.years[y] !== undefined
                 const n = timeline.years[y] ?? 0
@@ -307,102 +336,77 @@ export function FloatingMenu({
               <span>Today</span>
             </div>
 
-            {/* Month controls are always laid out, and go inactive at Today rather
-                than disappearing: showing/hiding them changed the panel's height,
-                which moved the year slider out from under the pointer and made the
-                whole flyout jump the moment you time-travelled. */}
-            {/* Month timeline — which months of the selected year were archived. */}
-            <div className={'ow-fab__hist ow-fab__hist--month' + (isToday ? ' is-off' : '')}>
+            {/* Months — the same density the years get, and the bars ARE the
+                control: click one, or arrow from the selected one. There is no
+                month slider, which is where most of the panel's height went.
+                At Today the whole strip goes inactive rather than disappearing:
+                hiding it resized the panel under the pointer mid-drag. */}
+            <div
+              className={'ow-fab__months' + (isToday ? ' is-off' : '')}
+              role="radiogroup"
+              aria-label={isToday ? 'Month — pick a year first' : `Captures per month of ${year}`}
+            >
+              {/* The roving tabIndex must land on a cell that is actually enabled:
+                  a stored waybackMonth can point at a month this page has no
+                  snapshot for, and that cell is disabled. */}
               {MONTHS.map((mn, i) => {
                 const m = i + 1
                 const c = isToday ? 0 : monthCount(year, m)
                 const has = c > 0
+                const sel = !isToday && m === month
+                const label = isToday
+                  ? 'Pick a year first'
+                  : `${mn} ${year}${has ? ` · ${c} capture${c > 1 ? 's' : ''}` : ' · no snapshot'}`
                 return (
                   <button
                     key={mn}
                     type="button"
-                    className={
-                      'ow-fab__bar' +
-                      (has ? '' : ' is-empty') +
-                      (!isToday && m === month ? ' is-sel' : '')
-                    }
-                    style={{ height: has ? 15 + Math.round((c / maxMonth) * 85) + '%' : '8%' }}
-                    title={
-                      isToday
-                        ? 'Pick a year first'
-                        : `${mn} ${year}${has ? ` · ${c} capture${c > 1 ? 's' : ''}` : ' · no snapshot'}`
-                    }
-                    aria-label={`${mn}${isToday ? '' : ' ' + year}${has ? '' : ' — no snapshot'}`}
+                    role="radio"
+                    aria-checked={sel}
+                    tabIndex={m === tabMonth ? 0 : -1}
+                    className={'ow-fab__mcol' + (has ? '' : ' is-empty') + (sel ? ' is-sel' : '')}
                     disabled={isToday || !has}
+                    title={label}
+                    aria-label={label}
+                    onKeyDown={onMonthKey}
                     onMouseDown={(e) => {
                       e.preventDefault()
                       pickMonth(m)
                     }}
-                  />
+                  >
+                    <span className="ow-fab__mtrack">
+                      <b
+                        className="ow-fab__mbar"
+                        style={{ height: has ? 15 + Math.round((c / maxMonth) * 85) + '%' : '4px' }}
+                      />
+                    </span>
+                    <span>{mn}</span>
+                  </button>
                 )
               })}
             </div>
 
-            {/* Month — 12 discrete steps; release reloads that month's snapshot. */}
-            <input
-              type="range"
-              className="ow-fab__range"
-              min={1}
-              max={12}
-              step={1}
-              value={month}
-              disabled={isToday}
-              aria-label={
-                isToday ? 'Wayback month — pick a year first' : 'Wayback month — ' + MONTHS[month - 1]
-              }
-              onChange={(e) => setMonth(Number(e.target.value))}
-              onPointerUp={travel}
-              onKeyUp={travel}
-            />
-            <div className={'ow-fab__years' + (isToday ? ' is-off' : '')}>
-              <span>Jan</span>
-              <span>Dec</span>
-            </div>
-
-            {/* Always present, for the same reason the month row is: appearing
-                and disappearing resized the panel under the pointer. One line is
-                reserved whether or not there is anything to say. */}
+            {/* One line, always present — it reserves its own height so nothing
+                above it moves. Says what is selected, or why there is nothing. */}
             <div className="ow-fab__hint">
-              {!isToday && timeline.years[year] === 0 && !timelineLoading
-                ? `No snapshots in ${year} — try another year.`
-                : ' '}
+              {isToday
+                ? ' '
+                : timeline.years[year] === 0 && !timelineLoading
+                  ? `No snapshots in ${year} — try another year.`
+                  : monthCount(year, month) > 0
+                    ? `${MONTHS[month - 1]} ${year} · ${monthCount(year, month)} capture${
+                        monthCount(year, month) > 1 ? 's' : ''
+                      }`
+                    : ' '}
             </div>
           </div>
 
           <div className="ow-fab__div" />
 
-          {/* ---- Theme (platform tabs + dropdown) ---- */}
-          <div className="ow-fab__section" data-tour="theme">
-            <div className="ow-fab__titlerow">
-              <div className="ow-fab__title">Theme</div>
-              {/* The tabs sit ABOVE the dropdown and decide what it contains,
-                  so neither the trigger nor the list grows with the catalogue. */}
-              <div className="ow-fab__ddtabs" role="tablist">
-                {themeGroups.map((plat) => (
-                  <button
-                    key={plat}
-                    type="button"
-                    role="tab"
-                    aria-selected={themeTab === plat}
-                    data-plat={plat}
-                    className={'ow-fab__ddtab' + (themeTab === plat ? ' is-active' : '')}
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      setThemeTab(plat)
-                      setThemeOpen(false)
-                    }}
-                  >
-                    <span className="ow-fab__ddtabicon" aria-hidden />
-                    {THEME_GROUPS[plat]}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {/* ---- Theme — one row; the platform tabs live INSIDE the list, where
+                   they have the full width and keep the list short. ---- */}
+          <div className="ow-fab__row" data-tour="theme">
+            <div className="ow-fab__title">Theme</div>
             <div className="ow-fab__dd">
               <button
                 type="button"
@@ -422,28 +426,52 @@ export function FloatingMenu({
               </button>
               {themeOpen && (
                 <div className="ow-fab__ddlist" role="listbox">
-                  {themes
-                    .filter((t) => groupForTheme(t) === themeTab)
-                    .map((t) => {
-                      const active = t.id === themeId
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          className={'ow-fab__ddrow' + (active ? ' is-active' : '')}
-                          onMouseDown={(e) => {
-                            e.preventDefault()
-                            onTheme(t.id)
-                            setThemeOpen(false)
-                          }}
-                        >
-                          <span className="ow-fab__ddname">{t.name}</span>
-                          {t.era && <span className="ow-fab__ddera">{t.era}</span>}
-                        </button>
-                      )
-                    })}
+                  <div className="ow-fab__ddtabs" role="tablist">
+                    {themeGroups.map((plat) => (
+                      <button
+                        key={plat}
+                        type="button"
+                        role="tab"
+                        aria-selected={themeTab === plat}
+                        data-plat={plat}
+                        className={'ow-fab__ddtab' + (themeTab === plat ? ' is-active' : '')}
+                        onMouseDown={(e) => {
+                          e.preventDefault()
+                          setThemeTab(plat)
+                        }}
+                      >
+                        <span className="ow-fab__ddtabicon" aria-hidden />
+                        {THEME_GROUPS[plat]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="ow-fab__ddscroll">
+                    {themes
+                      .filter((t) => groupForTheme(t) === themeTab)
+                      .map((t) => {
+                        const active = t.id === themeId
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            // Two of the Mac entries carry an era string long
+                            // enough to clip their name even at full width.
+                            title={t.era ? `${t.name} · ${t.era}` : t.name}
+                            className={'ow-fab__ddrow' + (active ? ' is-active' : '')}
+                            onMouseDown={(e) => {
+                              e.preventDefault()
+                              onTheme(t.id)
+                              setThemeOpen(false)
+                            }}
+                          >
+                            <span className="ow-fab__ddname">{t.name}</span>
+                            {t.era && <span className="ow-fab__ddera">{t.era}</span>}
+                          </button>
+                        )
+                      })}
+                  </div>
                 </div>
               )}
             </div>
@@ -451,21 +479,24 @@ export function FloatingMenu({
 
           <div className="ow-fab__div" />
 
-          {/* ---- Page-Load Speed ---- */}
-          <div className="ow-fab__section">
-            <div className="ow-fab__title">Page-Load Speed</div>
+          {/* ---- Page-load speed ---- */}
+          <div className="ow-fab__row">
+            <div className="ow-fab__title">Speed</div>
             <div className="ow-fab__seg ow-fab__seg--speed">
               {speedOpts.map((s) => (
                 <button
                   key={s.id}
                   type="button"
+                  title={s.label}
                   className={'ow-fab__segbtn' + ((speed || 'full') === s.id ? ' is-active' : '')}
                   onMouseDown={(e) => {
                     e.preventDefault()
                     onSpeed(s.id)
                   }}
                 >
-                  {s.label}
+                  {/* Six pills on one line: the bitrate lives in the tooltip,
+                      otherwise "Cable (1.5M)" wraps and none of them are legible. */}
+                  {s.label.replace(/\s*\(.*\)$/, '')}
                 </button>
               ))}
             </div>
@@ -474,31 +505,29 @@ export function FloatingMenu({
           <div className="ow-fab__div" />
 
           {/* ---- Retro display (global colour depth + dither) ---- */}
-          <div className="ow-fab__section">
-            <div className="ow-fab__title">Retro Display</div>
-            <div className="ow-fab__displayrow">
-              <select
-                className="ow-fab__select"
-                value={colorDepth}
-                aria-label="Colour depth"
-                onChange={(e) => onColorDepth(e.target.value)}
-              >
-                {DEPTH_OPTS.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
-              <label className="ow-fab__check">
-                <input
-                  type="checkbox"
-                  checked={dither}
-                  disabled={colorDepth === 'off'}
-                  onChange={(e) => onDither(e.target.checked)}
-                />
-                <span>Dither</span>
-              </label>
-            </div>
+          <div className="ow-fab__row">
+            <div className="ow-fab__title">Display</div>
+            <select
+              className="ow-fab__select"
+              value={colorDepth}
+              aria-label="Colour depth"
+              onChange={(e) => onColorDepth(e.target.value)}
+            >
+              {DEPTH_OPTS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+            <label className="ow-fab__check">
+              <input
+                type="checkbox"
+                checked={dither}
+                disabled={colorDepth === 'off'}
+                onChange={(e) => onDither(e.target.checked)}
+              />
+              <span>Dither</span>
+            </label>
           </div>
         </div>
       )}

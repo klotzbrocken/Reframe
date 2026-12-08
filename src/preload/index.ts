@@ -49,6 +49,7 @@ const api: OldwebAPI = {
   },
   setNativeMenu: (model) => ipcRenderer.invoke('menu:setNative', model),
   getTabs: () => ipcRenderer.invoke('shell:getTabs'),
+  setWindowTitle: (title) => ipcRenderer.invoke('shell:setWindowTitle', title),
   minimizeWindow: () => ipcRenderer.invoke('shell:minimizeWindow'),
   toggleMaximizeWindow: () => ipcRenderer.invoke('shell:toggleMaximizeWindow'),
   startWindowDrag: () => ipcRenderer.invoke('shell:startWindowDrag'),

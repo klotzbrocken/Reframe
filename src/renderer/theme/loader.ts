@@ -83,17 +83,30 @@ export class ThemeEngine {
       .map(([k, v]) => `${k}:${v}`)
       .join(';')}}`
 
-    // 2. swap the stylesheet. We set href and move on — the browser applies the
-    //    new sheet on its own. We do NOT await onload (it does not fire reliably
-    //    when re-pointing an existing <link>, which would hang the swap).
-    let link = document.getElementById(CSS_LINK_ID) as HTMLLinkElement | null
-    if (!link) {
-      link = document.createElement('link')
-      link.id = CSS_LINK_ID
-      link.rel = 'stylesheet'
-      document.head.appendChild(link)
-    }
+    // 2. swap the stylesheet. A SECOND <link> is loaded alongside the old one
+    //    and the old one dropped once it is ready, so the window is never left
+    //    unstyled. Re-pointing the existing link instead drops its sheet at
+    //    once and does not fire a reliable `load`, which showed on the first
+    //    switch of a session — nothing is cached yet, and a theme whose CSS
+    //    @imports another file (the Aqua gems) waited for two round trips while
+    //    the window stood there in base.css alone.
+    const link = document.createElement('link')
+    link.rel = 'stylesheet'
     link.href = `${base}/theme.css${bust}`
+    await new Promise<void>((resolve) => {
+      // A theme must never be able to wedge the switch: take the sheet as it
+      // is after a second, loaded or not.
+      const done = (): void => {
+        clearTimeout(timer)
+        resolve()
+      }
+      const timer = setTimeout(done, 1000)
+      link.addEventListener('load', done, { once: true })
+      link.addEventListener('error', done, { once: true })
+      document.head.appendChild(link)
+    })
+    document.getElementById(CSS_LINK_ID)?.remove()
+    link.id = CSS_LINK_ID
 
     // 3. tag the document so theme.css can scope rules and pick a cursor/font
     document.body.dataset.theme = safeId

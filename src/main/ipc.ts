@@ -138,6 +138,7 @@ export function registerIpc(getShell: () => BrowserShell | null): void {
   handle('shell:setChromeOnTop', (_e, onTop) => s()?.setChromeOnTop(asBool(onTop)))
   handle('shell:setContentInsets', (_e, insets) => s()?.setInsets(sanitizeInsets(insets)))
   handle('shell:getTabs', () => s()?.getSnapshot() ?? { tabs: [], activeId: null })
+  handle('shell:setWindowTitle', (_e, title) => s()?.setWindowTitle(asString(title)))
   handle('shell:minimizeWindow', () => s()?.minimizeWindow())
   handle('shell:toggleMaximizeWindow', () => s()?.toggleMaximizeWindow())
   handle('shell:startWindowDrag', () => s()?.startWindowDrag())

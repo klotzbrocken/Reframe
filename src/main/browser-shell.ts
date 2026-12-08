@@ -239,6 +239,17 @@ export class BrowserShell {
     this.win.minimize()
   }
 
+  /** Name the window what its caption says, so the OS window menu, the app
+   *  switcher and the screen reader agree with what is on screen. The caption
+   *  is the renderer's to compose (it carries the theme's own rule — AOL is
+   *  always "America Online"), so it hands the finished string over.
+   *  Clamped: a page title can be a whole paragraph, and a native title that
+   *  long is useless in a menu. */
+  setWindowTitle(title: string): void {
+    const t = title.replace(/\s+/g, ' ').trim().slice(0, 120)
+    if (!this.win.isDestroyed()) this.win.setTitle(t || 'Reframe')
+  }
+
   toggleMaximizeWindow(): void {
     if (this.win.isMaximized()) this.win.unmaximize()
     else this.win.maximize()

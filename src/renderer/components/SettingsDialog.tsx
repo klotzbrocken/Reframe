@@ -172,7 +172,13 @@ export function SettingsDialog({
         onMouseDown={(e) => e.stopPropagation()}
       >
         <div className="ow-dialog__title">
-          <span>Reframe — Settings</span>
+          {/* The same mark the flyout opens with — it is what says "this is
+              Reframe's own surface", whichever period skin is loaded. The class
+              is the flyout's because the mark is one thing, not two. */}
+          <span className="ow-fab__mark" aria-hidden>
+            R<i>✦</i>
+          </span>
+          <span>Settings</span>
           <button
             className="ow-dialog__close"
             onClick={onClose}
@@ -520,6 +526,7 @@ export function SettingsDialog({
         </section>
         <div className="ow-dialog__buttons">
           <button
+            className="ow-settings__save"
             onClick={() => {
               onSave({
                 // Spread first: settings owned by OTHER surfaces (waybackMonth,

@@ -186,6 +186,9 @@ export interface OldwebAPI {
   /** Get the current full state (used on UI startup). */
   getTabs(): Promise<{ tabs: TabState[]; activeId: number | null }>
   // Window controls (the chrome is frameless; the title bar owns these).
+  /** Name the native window what the caption shows (OS window menu, app
+   *  switcher, screen reader). */
+  setWindowTitle(title: string): Promise<void>
   minimizeWindow(): Promise<void>
   toggleMaximizeWindow(): Promise<void>
   /** Drag the window by its title bar (macOS; see BrowserShell.startWindowDrag). */

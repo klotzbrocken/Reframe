@@ -980,9 +980,12 @@ body,
  *   luna  — Windows XP Luna: glossy blue gradient + rounded buttons, red close
  * ======================================================================== */
 
-/* ---- Windows 95/98 (IE template) -------------------------------------- */
+/* ---- Windows 95/98 (IE template) -------------------------------------- *
+ * Colours and geometry follow RetroMac's win98 overlay (TBO.drawWin98 +
+ * ChromeStyleFactory.win98): caption 22 high, buttons 20x18 with the two-ring
+ * Windows bevel, glyphs at the offsets the Swift draws them at. */
 .ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-titlebar {
-  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  background: linear-gradient(90deg, #00007b 0%, #1085d2 100%) !important;
   height: 22px !important;
   padding: 2px 3px 2px 4px !important;
   border-radius: 0 !important;
@@ -993,44 +996,59 @@ body,
   font-family: Tahoma, 'Segoe UI', sans-serif !important;
   text-shadow: none !important;
 }
+/* The bevel is two rings, not one: outer light/dkShadow, inner hilight/shadow.
+   Glyph offsets count from the button's outer edge, hence border-box. */
+/* the IE template spaces the controls with a 2px gap; only `close` keeps 2px, as a margin */
+.ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-titlebar__controls {
+  gap: 0 !important;
+}
 .ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn {
-  width: 16px !important;
-  height: 14px !important;
-  min-width: 16px !important;
-  margin: 0 0 0 1px !important;
-  background-color: #c0c0c0 !important;
+  width: 20px !important;
+  height: 18px !important;
+  min-width: 20px !important;
+  margin: 0 !important;
+  background-color: #c4c4c4 !important;
   background-repeat: no-repeat !important;
+  background-origin: border-box !important;
   border: 1px solid !important;
-  border-color: #fff #808080 #808080 #fff !important;
+  border-color: #dbdbdb #000 #000 #dbdbdb !important;
   border-radius: 0 !important;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 #808080 !important;
 }
 .ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn:active {
   border-color: #808080 #fff #fff #808080 !important;
+  box-shadow: inset -1px -1px 0 #fff !important;
 }
 .ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='minimize'] {
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='6' height='2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' d='M0 0h6v2H0z'/%3E%3C/svg%3E") !important;
-  background-position: bottom 3px left 4px !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' d='M0 0h8v2H0z'/%3E%3C/svg%3E") !important;
+  background-position: top 12px left 5px !important;
 }
 .ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='maximize'] {
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='9' height='9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' d='M9 0H0v9h9V0zM8 2H1v6h7V2z' fill='%23000'/%3E%3C/svg%3E") !important;
-  background-position: top 2px left 3px !important;
-}
-.ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='restore'] {
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23000' d='M2 0h6v2H2zM7 2h1v4H7zM2 2h1v1H2zM6 5h1v1H6zM0 3h6v2H0zM5 5h1v4H5zM0 5h1v4H0zM1 8h4v1H1z'/%3E%3C/svg%3E") !important;
-  background-position: top 2px left 3px !important;
-}
-.ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='close'] {
-  margin-left: 2px !important;
-  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='8' height='7' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill-rule='evenodd' d='M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0V0z' fill='%23000'/%3E%3C/svg%3E") !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='12' height='11' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='.5' y='.5' width='11' height='10' fill='none' stroke='%23000'/%3E%3Crect width='12' height='2' fill='%23000'/%3E%3C/svg%3E") !important;
   background-position: top 3px left 4px !important;
 }
+.ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='restore'] {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='11' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='3.5' y='.5' width='7' height='6' fill='none' stroke='%23000'/%3E%3Crect x='3' width='8' height='2' fill='%23000'/%3E%3Crect y='3' width='8' height='7' fill='%23c4c4c4'/%3E%3Crect x='.5' y='3.5' width='7' height='6' fill='none' stroke='%23000'/%3E%3Crect y='3' width='8' height='2' fill='%23000'/%3E%3C/svg%3E") !important;
+  background-position: top 3px left 4px !important;
+}
+/* 2px of air before close, as the overlay leaves between max and close */
+.ow-root[data-menu-style='win98']:not([data-own-chrome]) .ow-winbtn[data-control='close'] {
+  margin-left: 2px !important;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg width='10' height='10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%23000' stroke-width='1.8' d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E") !important;
+  background-position: top 4px left 5px !important;
+}
 
-/* ---- Windows XP Luna --------------------------------------------------- */
-/* XP Luna: the WHOLE window frame turns Luna-blue and continuous with the
-   caption — the theme paints a grey Win95 bevel on .ow-root, so override its
-   background + bevel here (keeping its padding, which the blue frame fills). */
+/* ---- Windows XP Luna --------------------------------------------------- *
+ * Caption stops, geometry and button art all come from RetroMac's XP chrome
+ * (ChromeStyleFactory.xp): 30 high, 21x21 buttons 2 apart and 6 in from the
+ * right, Trebuchet MS Bold 13. The button art is the same XP.css PNG set
+ * RetroMac ships — see _shared/winxp/CREDITS.txt (MIT).
+ * The WHOLE window frame turns Luna-blue and continuous with the caption, so
+ * the theme's grey Win95 bevel on .ow-root is overridden here. */
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) {
-  background: #0b54d8 !important;
+  background: #0250c7 !important;
   box-shadow:
     inset 1px 1px 0 #2e84f2,
     inset 2px 2px 0 #1e72e6,
@@ -1038,76 +1056,83 @@ body,
     inset -2px -2px 0 #0b54d8 !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-titlebar {
-  /* XP Luna Blue — the glossy active caption: bright top edge, deep blue body,
-     a lighter sheen band near the bottom. cornerRadius 0 (no rounding). */
   background: linear-gradient(
     180deg,
-    #4a93f0 0%,
-    #1e72e6 6%,
-    #0b54d8 22%,
-    #0b54d8 50%,
-    #1361e8 55%,
-    #2e84f2 90%,
-    #0e4fc4 100%
+    #459afd 0%,
+    #1c78f5 8%,
+    #0a61ed 42%,
+    #054fdb 50%,
+    #0f45d4 55%,
+    #1a54e0 100%
   ) !important;
-  height: 29px !important;
-  padding: 2px 4px 3px 8px !important;
+  height: 30px !important;
+  padding: 0 6px 0 8px !important;
   border-radius: 0 !important;
-  /* bright top bevel highlight + a deep bottom edge line */
-  box-shadow:
-    inset 0 1px 0 #8fc0ff,
-    inset 0 -1px 0 #0a246a !important;
-  border-top: 1px solid #0c3b94 !important;
+  /* the white 45% line the overlay lays along row 0 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+  border-top: 0 !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-titlebar__text {
   color: #fff !important;
   font-weight: 700 !important;
-  font-family: Tahoma, 'Segoe UI', sans-serif !important;
-  text-shadow: 1px 1px 2px rgba(0, 0, 40, 0.6) !important;
+  font-family: 'Trebuchet MS', Tahoma, 'Segoe UI', sans-serif !important;
+  font-size: 13px !important;
+  text-shadow: 1px -1px 0 rgba(0, 0, 0, 0.6) !important;
+}
+/* the IE template spaces the controls with a 2px gap; XP spaces its buttons 2px with a margin instead */
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-titlebar__controls {
+  gap: 0 !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn {
-  width: 22px !important;
+  width: 21px !important;
   height: 21px !important;
-  min-width: 22px !important;
+  min-width: 21px !important;
   margin: 0 0 0 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
-  border: 1px solid #0c3b94 !important;
-  border-radius: 3px !important;
-  background-color: #2a72e6 !important;
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(0, 0, 70, 0.28) 100%) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
-}
-.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn:active {
-  background-color: #173f9c !important;
+  background-size: 21px 21px !important;
+  box-shadow: none !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='minimize'] {
-  background-image:
-    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect x='3' y='8' width='6' height='2' fill='%23fff'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(0, 0, 70, 0.28) 100%) !important;
+  background-image: image-set(url('/themes/_shared/winxp/min.png') 1x, url('/themes/_shared/winxp/min@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='minimize']:hover {
+  background-image: image-set(url('/themes/_shared/winxp/min-hover.png') 1x, url('/themes/_shared/winxp/min-hover@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='minimize']:active {
+  background-image: image-set(url('/themes/_shared/winxp/min-active.png') 1x, url('/themes/_shared/winxp/min-active@2x.png') 2x) !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='maximize'] {
-  background-image:
-    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect x='2' y='2' width='8' height='8' fill='none' stroke='%23fff' stroke-width='1.4'/%3E%3Crect x='2' y='2' width='8' height='2.6' fill='%23fff'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(0, 0, 70, 0.28) 100%) !important;
+  background-image: image-set(url('/themes/_shared/winxp/max.png') 1x, url('/themes/_shared/winxp/max@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='maximize']:hover {
+  background-image: image-set(url('/themes/_shared/winxp/max-hover.png') 1x, url('/themes/_shared/winxp/max-hover@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='maximize']:active {
+  background-image: image-set(url('/themes/_shared/winxp/max-active.png') 1x, url('/themes/_shared/winxp/max-active@2x.png') 2x) !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='restore'] {
-  background-image:
-    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect x='4' y='2' width='6' height='6' fill='none' stroke='%23fff' stroke-width='1.3'/%3E%3Crect x='2' y='4' width='6' height='6' fill='%232a5fce' stroke='%23fff' stroke-width='1.3'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.15) 45%, rgba(0, 0, 70, 0.28) 100%) !important;
+  background-image: image-set(url('/themes/_shared/winxp/restore.png') 1x, url('/themes/_shared/winxp/restore@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='restore']:hover {
+  background-image: image-set(url('/themes/_shared/winxp/restore-hover.png') 1x, url('/themes/_shared/winxp/restore-hover@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='restore']:active {
+  background-image: image-set(url('/themes/_shared/winxp/restore-active.png') 1x, url('/themes/_shared/winxp/restore-active@2x.png') 2x) !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='close'] {
-  margin-left: 3px !important;
-  border-color: #a52a18 !important;
-  background-color: #e0512f !important;
-  background-image:
-    url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath stroke='%23fff' stroke-width='1.9' d='M3 3l6 6M9 3l-6 6'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%, rgba(80, 0, 0, 0.3)) !important;
+  background-image: image-set(url('/themes/_shared/winxp/close.png') 1x, url('/themes/_shared/winxp/close@2x.png') 2x) !important;
+}
+.ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='close']:hover {
+  background-image: image-set(url('/themes/_shared/winxp/close-hover.png') 1x, url('/themes/_shared/winxp/close-hover@2x.png') 2x) !important;
 }
 .ow-root[data-menu-style='luna']:not([data-own-chrome]) .ow-winbtn[data-control='close']:active {
-  background-color: #c23e22 !important;
+  background-image: image-set(url('/themes/_shared/winxp/close-active.png') 1x, url('/themes/_shared/winxp/close-active@2x.png') 2x) !important;
 }
-
 /* ---- vista: Windows Vista / 7 "Aero" glass -------------------------------- *
  * A translucent silvery glass caption + window frame. The blur behind it comes
  * from the OS window material (macOS vibrancy / Windows acrylic), toggled from
@@ -1129,31 +1154,28 @@ body,
 .ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-titlebar {
   position: relative !important;
   height: 30px !important;
-  padding: 0 5px 0 8px !important;
+  padding: 0 6px 0 8px !important;
   align-items: flex-start !important;
   border-radius: 5px 5px 0 0 !important;
   overflow: hidden !important;
-  /* diagonal highlight streak over Aero blue-white glass. The window is born
-     transparent, so the desktop shows through — these alphas are ~35% less
-     transparent than the near-clear silver they replaced, matching the more
-     substantial Vista glass tint. */
+  /* Aero glass, in the three layers Vista itself draws over the blurred
+     desktop: the glow band across the upper third, the shimmer that runs
+     left to right, and the blue tint. The window is born transparent, so the
+     desktop shows through everything below the tint. */
   background:
     linear-gradient(
-      115deg,
-      transparent 30%,
-      rgba(255, 255, 255, 0.38) 44%,
-      transparent 50%,
-      transparent 64%,
-      rgba(255, 255, 255, 0.26) 74%,
-      transparent 82%
+      180deg,
+      transparent 18%,
+      rgba(255, 255, 255, 0.55) 30%,
+      transparent 42%
     ),
     linear-gradient(
-      180deg,
-      rgba(228, 239, 250, 0.55) 0%,
-      rgba(205, 223, 241, 0.42) 46%,
-      rgba(196, 215, 235, 0.44) 54%,
-      rgba(214, 229, 244, 0.5) 100%
-    ) !important;
+      90deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(0, 0, 0, 0.1) 50%,
+      rgba(255, 255, 255, 0.2) 100%
+    ),
+    rgba(69, 128, 196, 0.28) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     inset 0 -1px 0 rgba(110, 132, 158, 0.45) !important;
@@ -1173,56 +1195,124 @@ body,
     0 0 6px rgba(255, 255, 255, 0.75),
     0 1px 0 rgba(255, 255, 255, 0.6) !important;
 }
-/* Aero caption buttons: translucent glass min/max, a red gloss close; the group
-   hangs from the top edge with rounded outer bottom corners. */
+/* Aero caption buttons (TBO.drawAero): one 29x19 block hanging from the top
+ * edge of the caption, rounded 4 at its outer corners, a black 30% outline and
+ * black 28% hairlines between the three. The glass gradient and the red are
+ * the overlay's own stops. */
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-titlebar__controls {
+  align-self: flex-start !important;
+  /* the IE template's 2px gap would cut the Aero block into three pills */
+  gap: 0 !important;
+}
 .ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn {
   width: 29px !important;
   min-width: 29px !important;
-  height: 20px !important;
+  height: 19px !important;
   margin: 0 !important;
-  border: 1px solid rgba(120, 140, 165, 0.6) !important;
-  border-top: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(0, 0, 0, 0.3) !important;
+  border-left: 0 !important;
   border-radius: 0 !important;
+  background-color: transparent !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  box-shadow: inset 1px 0 0 rgba(0, 0, 0, 0.28) !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn:hover {
+  filter: none !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='minimize'] {
+  border-left: 1px solid rgba(0, 0, 0, 0.3) !important;
+  border-radius: 4px 0 0 4px !important;
+  box-shadow: none !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='2'%3E%3Crect width='8' height='2' fill='%23000' fill-opacity='.72'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.3) 45%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1) 75%, rgba(255, 255, 255, 0.5) 100%) !important;
+  background-position: top 10px center, center !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='maximize'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cg fill='%23000' fill-opacity='.72'%3E%3Cpath d='M0 0h10v8H0zM1 2h8v5H1z' fill-rule='evenodd'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.3) 45%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1) 75%, rgba(255, 255, 255, 0.5) 100%) !important;
+  background-position: top 6px center, center !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='restore'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='10'%3E%3Cg fill='%23000' fill-opacity='.72' fill-rule='evenodd'%3E%3Cpath d='M3 0h8v7H3zM4 2h6v4H4z'/%3E%3Cpath d='M0 3h8v7H0zM1 5h6v4H1z'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.3) 45%, rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0.1) 75%, rgba(255, 255, 255, 0.5) 100%) !important;
+  background-position: top 5px center, center !important;
+}
+/* the pale blue wash the overlay puts under the pointer, min/max only */
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='minimize']:hover,
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='maximize']:hover,
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='restore']:hover {
+  background-color: rgba(153, 217, 255, 0.35) !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='close'] {
+  width: 29px !important;
+  min-width: 29px !important;
+  border-radius: 0 4px 4px 0 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath stroke='%23fff' stroke-width='2' d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E"), linear-gradient(180deg, #e0a197 0%, #cf796a 25%, #cf796a 50%, #d54f36 50%, #d54f36 100%) !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='close']:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath stroke='%23fff' stroke-width='2' d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E"), linear-gradient(180deg, #fab8a8 0%, #e66b57 25%, #e66b57 50%, #eb4729 50%, #eb4729 100%) !important;
+}
+.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='close']:active {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath stroke='%23fff' stroke-width='2' d='M1 1l8 8M9 1l-8 8'/%3E%3C/svg%3E"), linear-gradient(180deg, #b85747 0%, #a33324 25%, #a33324 50%, #941f14 50%, #941f14 100%) !important;
+}
+
+/* ---- the same three captions, inactive ---------------------------------- *
+ * The generic dimming near the top of this file (title at 60%, controls grey)
+ * keeps the ACTIVE colours underneath, so a background window still shows a
+ * saturated navy or Luna-blue caption. Windows never did that — it repainted
+ * the caption. These are the inactive colours from RetroMac's title-bar
+ * reference (docs: TBO:2803 for win98, 3015/3046 for Luna, 2859/2914 for Aero);
+ * the themes with their own chrome are skipped, as above. */
+
+.ow-root[data-menu-style='win98'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar {
+  background: linear-gradient(90deg, #808080 0%, #dbdbdb 100%) !important;
+}
+.ow-root[data-menu-style='win98'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar__text {
+  color: #c7c7c7 !important;
+  opacity: 1;
+}
+/* grey plastic buttons look the same either way — the caption carries it */
+.ow-root[data-menu-style='win98'][data-window-inactive]:not([data-own-chrome]) .ow-winbtn {
+  filter: none;
+}
+
+.ow-root[data-menu-style='luna'][data-window-inactive]:not([data-own-chrome]) {
+  background: #7894db !important;
+}
+.ow-root[data-menu-style='luna'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar {
+  background: linear-gradient(180deg, #8ca8e8 0%, #7894db 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.ow-root[data-menu-style='luna'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar__text {
+  color: #e6e6e6 !important;
+  opacity: 1;
+  text-shadow: none !important;
+}
+.ow-root[data-menu-style='luna'][data-window-inactive]:not([data-own-chrome]) .ow-winbtn {
+  filter: none;
+  opacity: 0.75;
+}
+
+.ow-root[data-menu-style='vista'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar {
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(228, 238, 248, 0.55) 48%,
-      rgba(198, 214, 230, 0.6) 52%,
-      rgba(224, 234, 246, 0.62) 100%
-    ) !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+      transparent 18%,
+      rgba(255, 255, 255, 0.3) 30%,
+      transparent 42%
+    ),
+    rgba(69, 128, 196, 0.14) !important;
 }
-.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn:hover {
-  filter: brightness(1.08) !important;
+.ow-root[data-menu-style='vista'][data-window-inactive]:not([data-own-chrome]) .ow-titlebar__text {
+  color: #595959 !important;
+  opacity: 1;
 }
-.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='minimize'] {
-  border-radius: 0 0 0 4px !important;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Crect x='1' y='6' width='8' height='1.6' fill='%232a2a2a'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(228, 238, 248, 0.55) 48%, rgba(198, 214, 230, 0.6) 52%, rgba(224, 234, 246, 0.62) 100%) !important;
+/* only the red close fades — the glass buttons are already colourless */
+.ow-root[data-menu-style='vista'][data-window-inactive]:not([data-own-chrome]) .ow-winbtn {
+  filter: none;
 }
-.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='maximize'] {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='9'%3E%3Crect x='1' y='1' width='8' height='7' fill='none' stroke='%232a2a2a'/%3E%3Crect x='1' y='1' width='8' height='2' fill='%232a2a2a'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(228, 238, 248, 0.55) 48%, rgba(198, 214, 230, 0.6) 52%, rgba(224, 234, 246, 0.62) 100%) !important;
-}
-.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='restore'] {
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='10'%3E%3Crect x='3' y='0' width='7' height='6' fill='none' stroke='%232a2a2a'/%3E%3Crect x='0' y='3' width='7' height='6' fill='%23eef4fb' stroke='%232a2a2a'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(228, 238, 248, 0.55) 48%, rgba(198, 214, 230, 0.6) 52%, rgba(224, 234, 246, 0.62) 100%) !important;
-}
-.ow-root[data-menu-style='vista']:not([data-own-chrome]) .ow-winbtn[data-control='close'] {
-  width: 46px !important;
-  min-width: 46px !important;
-  border-color: rgba(150, 40, 25, 0.75) !important;
-  border-radius: 0 0 4px 0 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='9'%3E%3Cpath d='M1 1 L10 8 M10 1 L1 8' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, rgba(246, 128, 102, 0.97) 0%, rgba(226, 74, 48, 0.97) 48%, rgba(198, 44, 24, 0.98) 52%, rgba(234, 100, 74, 0.98) 100%) !important;
+.ow-root[data-menu-style='vista'][data-window-inactive]:not([data-own-chrome])
+  .ow-winbtn[data-control='close'] {
+  filter: grayscale(0.5);
 }
 
 /* Tour focus rings (the redesigned flyout's own styles live at the end of
@@ -1574,7 +1664,7 @@ body,
   left: 50%;
   transform: translateX(-50%);
   bottom: 30px;
-  width: 344px;
+  width: 368px;
   display: flex;
   flex-direction: column;
   /* NOTE: no overflow:hidden — the theme dropdown must escape the panel. */
@@ -1588,7 +1678,18 @@ body,
   display: flex;
   flex-direction: column;
   gap: 9px;
-  padding: 14px;
+  padding: 16px;
+}
+/* One decision per row: the caption sits BESIDE its control, not on a line of
+   its own. Four captions on their own lines cost 84px and said nothing twice. */
+.ow-fab__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.ow-fab__row > .ow-fab__title {
+  flex: 0 0 60px;
 }
 .ow-fab__div {
   height: 1px;
@@ -1606,7 +1707,9 @@ body,
 .ow-fab__hd {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #d2d2d2;
 }
 /* Share button at the top of the panel (right of the title, before close). */
 .ow-fab__hdshare {
@@ -1692,13 +1795,15 @@ body,
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  height: 26px;
-  margin: 8px 0 1px;
+  height: 28px;
+  margin: 10px 0 1px;
 }
-.ow-fab__hist--month {
-  gap: 2px;
-  height: 15px;
-  margin-top: 10px;
+/* Nothing fetched yet: one flat baseline. 31 identical grey dashes read as a
+   broken progress bar, not as "no data loaded". */
+.ow-fab__hist.is-blank .ow-fab__bar {
+  height: 3px !important;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.14);
 }
 .ow-fab__bar {
   flex: 1 1 0;
@@ -1715,7 +1820,7 @@ body,
   background: #5aa6f2;
 }
 .ow-fab__bar.is-empty {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.18);
 }
 /* Year not fetched yet (calendar is queried lazily as you scrub). */
 .ow-fab__bar.is-unknown {
@@ -1732,11 +1837,12 @@ body,
     opacity: 0.3;
   }
 }
+/* Says what is selected, or why there is nothing. One line, always present,
+   so the controls above it never move. */
 .ow-fab__hint {
-  margin: 5px 0 0;
-  font-size: 10px;
-  text-align: center;
-  opacity: 0.65;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #5f646f;
 }
 
 .ow-fab__range {
@@ -1746,7 +1852,7 @@ body,
   width: 100%;
   box-sizing: border-box;
   height: 4px;
-  margin-top: 13px;
+  margin-top: 12px;
   border-radius: 3px;
   background: #cfcfcf;
   outline: none;
@@ -1770,36 +1876,75 @@ body,
   border: 2px solid #2f86e0;
   cursor: pointer;
 }
-/* Month row at Today: laid out, but plainly not in play. The bars and the
-   Jan/Dec labels dim together with the disabled slider below them. */
-.ow-fab__hist.is-off,
-.ow-fab__years.is-off {
-  opacity: 0.45;
-}
-.ow-fab__hist.is-off .ow-fab__bar {
-  cursor: not-allowed;
-}
-.ow-fab__range:disabled {
-  opacity: 0.7;
-  background: #d6d6d6;
-  cursor: not-allowed;
-}
-.ow-fab__range:disabled::-webkit-slider-thumb {
-  background: #c4c4c4;
-  border-color: #a6a6a6;
-  box-shadow: none;
-  cursor: not-allowed;
-}
-.ow-fab__range:disabled::-moz-range-thumb {
-  background: #c4c4c4;
-  border-color: #a6a6a6;
-}
 .ow-fab__years {
   display: flex;
   justify-content: space-between;
   font-size: 9px;
   color: #565b66;
-  margin-top: 3px;
+  margin-top: 4px;
+}
+
+/* ---- Months: the same honest density the years get. The bars ARE the
+   control (click, or arrow keys from the selected one), so there is no second
+   slider and no second pair of end labels — that was the panel's bulk. ---- */
+.ow-fab__months {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+.ow-fab__months.is-off {
+  opacity: 0.45;
+}
+.ow-fab__mcol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 9px/1 -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  color: #565b66;
+  cursor: pointer;
+}
+.ow-fab__mtrack {
+  display: flex;
+  align-items: flex-end;
+  /* Chromium's UA sheet gives <button> align-items: flex-start, so a column
+     flex item inside it is NOT stretched — without this the track collapses
+     to the bar's width and the chart disappears. */
+  width: 100%;
+  height: 26px;
+  border-bottom: 1px solid #d2d2d2;
+}
+.ow-fab__mbar {
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: #3a90e8;
+  transition: background 0.1s ease;
+}
+.ow-fab__mcol:hover:not(:disabled) .ow-fab__mbar {
+  background: #5aa6f2;
+}
+.ow-fab__mcol.is-empty {
+  color: #8a8f99;
+  cursor: not-allowed;
+}
+.ow-fab__mcol.is-empty .ow-fab__mbar {
+  background: rgba(0, 0, 0, 0.18);
+}
+.ow-fab__mcol.is-sel {
+  color: #1c2027;
+  font-weight: 800;
+}
+.ow-fab__mcol.is-sel .ow-fab__mbar {
+  background: #e6a400;
+}
+.ow-fab__mcol:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
 /* ---- Mode segment (Today / Time-Travel / ✦ Period) ------------------- */
@@ -1836,20 +1981,25 @@ body,
 /* Speed: equal pills in a row rather than a 3-up bordered segment. */
 .ow-fab__seg--speed {
   display: flex;
-  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
   border: none;
   background: transparent;
   overflow: visible;
   margin-top: 0;
 }
 .ow-fab__seg--speed .ow-fab__segbtn {
-  flex: 1;
-  padding: 7px 0;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0 3px;
   border: 1px solid #c2c2c2;
-  border-radius: 7px;
+  border-radius: 6px;
   background: #fcfcfc;
   color: #4a4f58;
   font-size: 11px;
+  font-weight: 700;
 }
 .ow-fab__seg--speed .ow-fab__segbtn + .ow-fab__segbtn {
   border-left: 1px solid #c2c2c2;
@@ -1859,16 +2009,11 @@ body,
   background: #1f5fc4;
   color: #fff;
 }
-/* Quick Retro-Display row (colour depth select + dither toggle). */
-.ow-fab__displayrow {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
 .ow-fab__select {
   flex: 1;
   min-width: 0;
-  padding: 6px 8px;
+  height: 32px;
+  padding: 0 8px;
   border: 1px solid #c2c2c2;
   border-radius: 7px;
   background: #fcfcfc;
@@ -1922,13 +2067,16 @@ body,
 /* ---- Theme dropdown -------------------------------------------------- */
 .ow-fab__dd {
   position: relative;
+  flex: 1;
+  min-width: 0;
 }
 .ow-fab__ddtrigger {
   width: 100%;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 9px 11px;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid #c6c6c6;
   border-radius: 8px;
   background: #fff;
@@ -1961,8 +2109,11 @@ body,
 }
 .ow-fab__ddlist {
   position: absolute;
-  left: 0;
+  left: auto;
   right: 0;
+  /* The panel's full inner width (368 - 2x16 padding): the longest theme
+     names only fit when the list reaches past its row's caption. */
+  width: 336px;
   bottom: calc(100% + 6px); /* opens upward */
   z-index: 20;
   background: #fff;
@@ -1970,28 +2121,28 @@ body,
   border-radius: 9px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
   padding: 4px;
-  max-height: 300px;
+}
+/* The platform tabs live HERE, not above the trigger: in the list they have the
+   full width (three groups fit on one line) and they keep the list short. */
+.ow-fab__ddscroll {
+  max-height: 260px;
   overflow-y: auto;
 }
-/* Windows / "Mac & misc" tabs beside the section heading: they decide what the
-   dropdown below them contains, so the list stays half as long. */
-.ow-fab__titlerow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-.ow-fab__titlerow .ow-fab__title {
-  margin: 0;
-}
 .ow-fab__ddtabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   gap: 3px;
+  margin-bottom: 4px;
   padding: 3px;
   border-radius: 9px;
   background: #e2e7ef;
   box-shadow: inset 0 1px 2px rgba(23, 58, 114, 0.1);
+}
+.ow-fab__ddtabs .ow-fab__ddtab {
+  flex: 1;
+  justify-content: center;
 }
 .ow-fab__ddtab {
   display: inline-flex;
@@ -2080,10 +2231,10 @@ body,
 }
 
 /* ---- Scrollbar (dropdown) -------------------------------------------- */
-.ow-fab__ddlist::-webkit-scrollbar {
+.ow-fab__ddscroll::-webkit-scrollbar {
   width: 7px;
 }
-.ow-fab__ddlist::-webkit-scrollbar-thumb {
+.ow-fab__ddscroll::-webkit-scrollbar-thumb {
   background: #bfbfbf;
   border-radius: 4px;
 }
@@ -2842,13 +2993,201 @@ body,
   background: white;
   box-shadow: inset 0 2px #285b9e;
 }
+.ow-settings .ow-dialog__grid {
+  /* A label that wraps to two lines must not push its control out of line with
+     the column beside it — same trick .ow-field-row already uses. */
+  align-items: end;
+}
 .ow-settings .ow-dialog__body { flex: 1; }
 .ow-settings .ow-dialog__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ow-settings .ow-field, .ow-settings select { min-width: 0; }
 .ow-settings .ow-field select, .ow-settings .ow-field input:not([type=checkbox]) { max-width: 100%; }
+
+/* ---- Settings in the shell's language -----------------------------------
+ * Reframe has exactly two surfaces of its own, and they have to read as one
+ * product: a Windows 98 window next to the flyout's neutral card put three
+ * eras on screen at once, and the one that looked most like a theme was the
+ * one that must never be a theme. Settings therefore takes the flyout's card,
+ * header, tabs and controls; the structure (six sections, two-column grid,
+ * save semantics) is untouched.
+ *
+ * Scoped to .ow-settings on purpose: Share, Security Info, What's New, the URL
+ * and bookmark dialogs keep the plain .ow-dialog chrome. The two themes that
+ * reskin .ow-dialog__title / __buttons still do so for THOSE — one extra class
+ * outranks them here, so no theme file needs touching.
+ * ------------------------------------------------------------------------- */
+.ow-dialog.ow-settings {
+  color: #23272e;
+  background: #e9e9e9;
+  border: 1px solid #b5b5b5;
+  border-radius: 13px;
+  font-family: -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.ow-settings .ow-dialog__title {
+  justify-content: flex-start;
+  gap: 9px;
+  padding: 14px 16px;
+  color: #23272e;
+  background: none;
+  border-bottom: 1px solid #d2d2d2;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+/* The flyout's mark at the panel-header size: 20px, no ring. */
+.ow-settings .ow-fab__mark {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  box-shadow: none;
+}
+/* The one red control in the app went with the gradient: Close discards
+   nothing, so it has no business looking destructive. */
+.ow-settings .ow-dialog__close {
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  color: #6a6f78;
+  background: #fcfcfc;
+  border: 1px solid #c2c2c2;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.ow-settings .ow-dialog__close:hover {
+  color: #1c2027;
+  background: #e0e0e0;
+}
+.ow-settings .ow-dialog__close:active {
+  background: #d2d2d2;
+}
+/* Section tabs become the flyout's segmented pill track. */
+.ow-settings-nav {
+  gap: 3px;
+  margin: 12px 16px 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: #e2e7ef;
+  box-shadow: inset 0 1px 2px rgba(23, 58, 114, 0.1);
+}
+.ow-settings-nav button {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  color: #555b66;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.ow-settings-nav button:hover[aria-pressed='false'] {
+  color: #23272e;
+  background: rgba(255, 255, 255, 0.75);
+}
+.ow-settings-nav button[aria-pressed='true'] {
+  color: #fff;
+  background: linear-gradient(to bottom, #3b7ae4, #1f5fc4);
+  border-color: #1a4ea6;
+  box-shadow: 0 1px 2px rgba(23, 58, 114, 0.3);
+}
+.ow-settings .ow-dialog__body {
+  padding: 16px;
+  gap: 14px;
+}
+.ow-settings .ow-dialog__grid {
+  gap: 14px 18px;
+}
+/* Field labels take the flyout's caption style — except a checkbox's label,
+   which is a sentence, not a caption. (Same specificity: order decides.) */
+.ow-settings .ow-field > span {
+  color: #5a5f68;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.ow-settings .ow-field--check > span {
+  color: #4a4f58;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.ow-settings .ow-field > span + * {
+  margin-top: 1px;
+}
+.ow-settings .ow-field input:not([type='checkbox']):not([type='range']),
+.ow-settings .ow-field select {
+  height: 32px;
+  padding: 0 9px;
+  color: #23272e;
+  background: #fff;
+  border: 1px solid #c2c2c2;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.ow-settings .ow-field textarea {
+  padding: 8px 9px;
+  border: 1px solid #c2c2c2;
+  border-radius: 7px;
+}
+.ow-settings .ow-field--sep {
+  color: #5a5f68;
+  border-bottom-color: #d2d2d2;
+}
+.ow-settings .ow-dialog__buttons {
+  padding: 14px 16px;
+  background: none;
+  border-top: 1px solid #d2d2d2;
+}
+.ow-settings .ow-dialog__buttons button {
+  height: 32px;
+  padding: 0 18px;
+  color: #4a4f58;
+  background: #fcfcfc;
+  border: 1px solid #c2c2c2;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ow-settings .ow-dialog__buttons button:hover {
+  background: #fff;
+  border-color: #7ea6e6;
+}
+/* Save is the only filled button in the dialog. */
+.ow-settings .ow-dialog__buttons .ow-settings__save {
+  color: #fff;
+  background: #1f5fc4;
+  border-color: #1a4ea6;
+}
+.ow-settings .ow-dialog__buttons .ow-settings__save:hover {
+  background: #2a6cd4;
+}
+.ow-settings .ow-dialog__legal {
+  color: #555;
+}
+.ow-settings .ow-dialog__about a,
+.ow-settings .ow-dialog__legal a,
+.ow-settings a {
+  color: #1a4ea8;
+}
+/* Keyboard focus must stay obvious on a flat skin. */
+.ow-settings-nav button:focus-visible,
+.ow-settings .ow-field input:focus-visible,
+.ow-settings .ow-field select:focus-visible,
+.ow-settings .ow-dialog__close:focus-visible,
+.ow-settings .ow-dialog__buttons button:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
 @media (max-width: 550px), (max-height: 430px) {
-  .ow-settings-nav { padding: 4px 6px 0; }
-  .ow-settings-nav button { padding: 4px 6px; }
+  .ow-settings-nav { margin: 8px 10px 0; }
+  .ow-settings-nav button { padding: 5px 6px; }
+  .ow-settings .ow-dialog__title { padding: 10px 12px; }
+  .ow-settings .ow-dialog__buttons { padding: 10px 12px; }
   .ow-settings .ow-dialog__grid { gap: 5px 10px; }
   .ow-settings .ow-field-row { gap: 8px; }
   .ow-settings .ow-dialog__body { padding: 8px 10px; }
