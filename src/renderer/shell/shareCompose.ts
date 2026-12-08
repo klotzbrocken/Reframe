@@ -12,7 +12,9 @@ const FOOTER = 46
 const GAP = 26
 const HEADLINE = 'Build with Reframe, the Wayback-Browser'
 const URL = 'https://myretromac.app/reframe'
-const LOGO_SRC = '/splash/reframe.png'
+// The app icon, not the splash: the splash is a 4:3 picture, and squeezed into
+// the 46px header it read as a smudge rather than a mark.
+const LOGO_SRC = '/splash/logo.png'
 
 export async function composeShare(
   todayUrl: string,

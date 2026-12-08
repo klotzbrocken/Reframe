@@ -398,8 +398,15 @@ body {
  * Content — the page sits inside an AOL MDI child window that floats in the
  * teal workspace: a Win98 window with its own title bar showing the page title.
  * ===================================================================== */
+/* The workspace the MDI window floats in. base.css blanks .ow-content for every
+   theme, so a chrome floated above the page never hides it — which left this
+   area unpainted, and since the Vista caption style clears the native window
+   backing, the desktop showed straight through Reframe. Painting .ow-content
+   would hide the page the moment the chrome floats, so the workspace is drawn
+   as a ring OUTSIDE the window instead (below): a box-shadow never reaches
+   inside the frame. `overflow` keeps that ring off the bars above and below. */
 .ow-content {
-  background: var(--aol-workspace);
+  overflow: hidden;
   border-top: 1px solid #808080;
 }
 /* Grey scrim over the page while the address dropdown is open. */
@@ -465,15 +472,17 @@ body {
 .ow-content__chrome {
   inset: 12px 18px 18px 18px;
   background: #c0c0c0;
-  box-shadow: var(--w98-raised);
+  /* second shadow = the teal workspace, painted everywhere OUTSIDE the window */
+  box-shadow: var(--w98-raised), 0 0 0 9999px var(--aol-workspace);
   padding: 3px;
 }
 /* While a menu/popup floats the chrome above the page, the opaque MDI window
    would otherwise blank the page behind it — go transparent so the page shows
-   through for the duration (the title bar + menu still draw on top). */
+   through for the duration (the title bar + menu still draw on top). The
+   workspace ring stays: it is outside the window, so it covers no page. */
 .ow-root[data-chrome-top] .ow-content__chrome {
   background: transparent !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 0 9999px var(--aol-workspace) !important;
 }
 /* Its title bar — IDENTICAL to the outer window's Win98 caption (same navy
    gradient, Tahoma text and 3D min/max/close buttons with SVG glyphs), just with
@@ -573,6 +582,13 @@ body {
    navigates and brings the window back. */
 .ow-content__chrome.is-closed {
   display: none;
+}
+/* Closed or minimised there is no window to ring, and the page view is sized to
+   0×0 — nothing would paint the content area at all, so it takes the workspace
+   itself. Here that cannot hide a page: there is none. */
+.ow-content:has(> .ow-content__chrome.is-closed),
+.ow-content:has(> .ow-content__chrome.is-min) {
+  background: var(--aol-workspace) !important;
 }
 
 /* ===================================================================== *
