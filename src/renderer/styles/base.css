@@ -101,6 +101,18 @@ body,
   app-region: no-drag;
 }
 
+/* An inactive window: the engine reports the WINDOW's focus, so this survives a
+   click into the page content (see BrowserShell.wireWindow). Dimmed title text
+   and grey controls is what both the Mac and the Windows eras did, and it works
+   on any theme's caption art without touching its colours. A theme that wants
+   its own inactive caption can style [data-window-inactive] itself. */
+.ow-root[data-window-inactive] .ow-titlebar__text {
+  opacity: 0.6;
+}
+.ow-root[data-window-inactive] .ow-winbtn {
+  filter: grayscale(1) opacity(0.7);
+}
+
 .ow-menubar {
   display: flex;
   align-items: stretch;

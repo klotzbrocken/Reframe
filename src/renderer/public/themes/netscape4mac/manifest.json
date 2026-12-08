@@ -19,6 +19,7 @@
   "homeUrl": "https://www.apple.com",
   "oldWebDate": "20000511",
   "layout": {
+    "controlOrder": ["close", "maximize", "minimize"],
     "showBookmarkBar": true,
     "showMenuBar": true,
     "showStatusBar": true,

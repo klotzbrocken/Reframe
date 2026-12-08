@@ -8,6 +8,7 @@
   "homeUrl": "https://www.google.com",
   "oldWebDate": "20091101",
   "layout": {
+    "controlOrder": ["close", "minimize", "maximize"],
     "showBookmarkBar": true,
     "tabsPosition": "top",
     "showMenuBar": true,

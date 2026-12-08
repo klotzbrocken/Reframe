@@ -115,6 +115,10 @@ export interface ThemeManifest {
     addressPosition?: 'top' | 'bottom'
     /** Dock a left side panel beside the page (Opera 3.x HotList). */
     sidePanel?: 'hotlist' | 'explorer' | 'navigator'
+    /** The window controls left to right as this theme's caption shows them.
+     *  The DOM follows it so Tab walks the caption the way it looks — Mac
+     *  themes put the close box first. Defaults to minimize/maximize/close. */
+    controlOrder?: ('minimize' | 'maximize' | 'close')[]
     /** Pin the window caption to one era instead of following the user's
      *  menu-style setting. For a theme whose whole point is a particular
      *  window frame — IE 8 is Windows 7, a Win98 caption on it is wrong. */

@@ -20,6 +20,7 @@
   "homeUrl": "https://www.yahoo.com",
   "oldWebDate": "19980601",
   "layout": {
+    "controlOrder": ["close", "maximize", "minimize"],
     "showMenuBar": true,
     "showStatusBar": true,
     "showTabs": false

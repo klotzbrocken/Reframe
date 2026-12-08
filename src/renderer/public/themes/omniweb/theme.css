@@ -100,15 +100,7 @@
     inset -1px -1px 0 rgb(76, 76, 76);
 }
 .ow-winbtn[data-control='close'] {
-  order: 0;
   margin-right: auto;
-}
-.ow-winbtn[data-control='maximize'],
-.ow-winbtn[data-control='restore'] {
-  order: 1;
-}
-.ow-winbtn[data-control='minimize'] {
-  order: 2;
 }
 .ow-winbtn[data-control='maximize']::after,
 .ow-winbtn[data-control='restore']::after {

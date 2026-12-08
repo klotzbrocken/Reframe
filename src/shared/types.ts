@@ -34,6 +34,7 @@ export type ShellEvent =
   | { type: 'load-stop'; id: number }
   | { type: 'status-text'; id: number; text: string }
   | { type: 'window-maximize'; maximized: boolean }
+  | { type: 'window-focus'; focused: boolean }
 
 /** Commands sent from the native app menu / page context menu to the chrome. */
 export type MenuCommand =

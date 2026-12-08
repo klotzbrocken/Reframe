@@ -21,6 +21,7 @@
   "homeUrl": "https://www.omnigroup.com",
   "oldWebDate": "19990101",
   "layout": {
+    "controlOrder": ["close", "maximize", "minimize"],
     "showMenuBar": true,
     "showStatusBar": true,
     "showTabs": false,

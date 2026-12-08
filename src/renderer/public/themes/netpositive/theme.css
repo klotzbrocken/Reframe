@@ -114,7 +114,6 @@ body {
 
 /* the close box: a small bevelled square at the head of the tab */
 .ow-winbtn[data-control='close'] {
-  order: 0;
   width: 21px;
   box-shadow:
     inset 1px 0 0 var(--np-yellow-lit),
@@ -141,7 +140,6 @@ body {
 /* the zoom widget: a small square with a larger one behind its top-right */
 .ow-winbtn[data-control='maximize'],
 .ow-winbtn[data-control='restore'] {
-  order: 2;
   width: 24px;
   box-shadow:
     inset -1px 0 0 var(--np-yellow-dark),

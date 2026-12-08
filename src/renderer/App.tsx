@@ -2271,6 +2271,7 @@ export function App() {
       data-manual-drag={navigator.userAgent.includes('Macintosh') ? '' : undefined}
       data-theme={themeId}
       data-own-chrome={caption.ownChrome ? '' : undefined}
+      data-window-inactive={state.focused ? undefined : ''}
       data-loading={loading ? '' : undefined}
       data-toolbar-collapsed={toolbarHidden ? '' : undefined}
       data-menu-size={settings.menuFontSize || 'normal'}
@@ -2282,6 +2283,8 @@ export function App() {
       <TitleBar
         title={titleText}
         maximized={state.maximized}
+        closeAction={settings.closeAction === 'minimize' ? 'minimize' : 'quit'}
+        controlOrder={layout.controlOrder}
         onClose={() =>
           settings.closeAction === 'minimize'
             ? window.oldweb.minimizeWindow()

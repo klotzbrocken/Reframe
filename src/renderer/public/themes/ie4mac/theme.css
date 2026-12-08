@@ -136,15 +136,7 @@ body {
 }
 /* order: close (far left) · zoom · collapse (far right) */
 .ow-winbtn[data-control='close'] {
-  order: 0;
   margin-right: auto;
-}
-.ow-winbtn[data-control='maximize'],
-.ow-winbtn[data-control='restore'] {
-  order: 1;
-}
-.ow-winbtn[data-control='minimize'] {
-  order: 2;
 }
 /* Zoom: a small white square (dark-edged) at the body's top-left. */
 .ow-winbtn[data-control='maximize']::after,

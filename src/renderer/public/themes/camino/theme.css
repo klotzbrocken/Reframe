@@ -90,30 +90,39 @@ body {
   padding: 0;
   border: 0;
   border-radius: 50%;
+  /* A 13px orb is a small target. The light stays 13px; the clickable area
+     grows 3px into the 8px gap around it (see ::before below). */
+  position: relative;
   /* Aqua depth: dark rim + a soft shadow pooling at the bottom of the orb. */
   box-shadow:
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.32),
     inset 0 -2px 3px rgba(0, 0, 0, 0.3),
     0 0.5px 0.5px rgba(255, 255, 255, 0.4);
 }
+/* The grown hit area: invisible, inside the gap, so neighbouring orbs do not
+   overlap. The pseudo-element belongs to the button, so a click on it counts as
+   a click on the button. */
+.ow-winbtn::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+}
 /* Each orb = a colour lit from below (radial at 118%) with a tight, bright Aqua
    sheen near the top — the glossy Mac OS X "gel" look. */
 .ow-winbtn[data-control='close'] {
-  order: 0;
   margin: 0;
   background:
     radial-gradient(circle at 50% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 40%),
     radial-gradient(circle at 50% 120%, #ffb4ac, #e14237 58%, #a01d14);
 }
 .ow-winbtn[data-control='minimize'] {
-  order: 1;
   background:
     radial-gradient(circle at 50% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 40%),
     radial-gradient(circle at 50% 120%, #ffecaa, #f2ba38 58%, #bd830a);
 }
 .ow-winbtn[data-control='maximize'],
 .ow-winbtn[data-control='restore'] {
-  order: 2;
   background:
     radial-gradient(circle at 50% 26%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 40%),
     radial-gradient(circle at 50% 120%, #d4f4a8, #7dc242 58%, #43871a);

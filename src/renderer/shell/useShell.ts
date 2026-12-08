@@ -8,6 +8,10 @@ export interface ShellState {
   activeId: number | null
   statusText: string
   maximized: boolean
+  /** Does the window have the OS focus? A launched window does; after that the
+   *  engine says so (window-focus), because the chrome's own DOM focus is lost
+   *  the moment the user clicks into the page. */
+  focused: boolean
 }
 
 export interface ShellActions {
@@ -29,7 +33,13 @@ export interface ShellActions {
   setOldWebDate: (date: string) => void
 }
 
-const empty: ShellState = { tabs: [], activeId: null, statusText: '', maximized: false }
+const empty: ShellState = {
+  tabs: [],
+  activeId: null,
+  statusText: '',
+  maximized: false,
+  focused: true
+}
 
 /** Subscribes to engine events and exposes a React-friendly state + actions. */
 export function useShell(onLoadStart?: () => void, newTabTheme?: string): {
@@ -166,6 +176,8 @@ function reduce(s: ShellState, e: ShellEvent): ShellState {
       return { ...s, statusText: e.text }
     case 'window-maximize':
       return { ...s, maximized: e.maximized }
+    case 'window-focus':
+      return { ...s, focused: e.focused }
     default:
       return s
   }

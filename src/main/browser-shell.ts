@@ -223,9 +223,16 @@ export class BrowserShell {
       this.emit({ type: 'window-maximize', maximized: this.win.isMaximized() })
     this.win.on('maximize', send)
     this.win.on('unmaximize', send)
-    // Backstop for a drag whose mouseup never reaches the chrome (the pointer
-    // ends up over another app, a native menu opens): no focus, no drag.
-    this.win.on('blur', () => this.endWindowDrag())
+    // Focus is reported from the WINDOW, not from the chrome's DOM: clicking
+    // into the page content moves DOM focus out of the chrome view while the
+    // window stays active, and the caption has to keep saying so.
+    this.win.on('focus', () => this.emit({ type: 'window-focus', focused: true }))
+    this.win.on('blur', () => {
+      // Also the backstop for a drag whose mouseup never reaches the chrome (the
+      // pointer ends up over another app, a native menu opens): no focus, no drag.
+      this.endWindowDrag()
+      this.emit({ type: 'window-focus', focused: false })
+    })
   }
 
   minimizeWindow(): void {
